@@ -48,3 +48,8 @@ fastlane/Preview.html
 /fastlane/.env
 /fastlane/Appfile
 /fastlane/Fastfile
+
+# Signing material and App Store Connect API keys
+*.p8
+*.cer
+*.mobileprovision
