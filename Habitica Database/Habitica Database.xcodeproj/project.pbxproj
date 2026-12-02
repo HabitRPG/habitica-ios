@@ -107,6 +107,9 @@
 		29DBFF0D20D15B0500DF9CF2 /* RealmUserNewMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29DBFF0C20D15B0500DF9CF2 /* RealmUserNewMessages.swift */; };
 		29E31C2C290C016B004BB386 /* RealmAssignedDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E31C2B290C016B004BB386 /* RealmAssignedDetails.swift */; };
 		29EBDA7C23290E7A006611E3 /* RealmInboxConversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29EBDA7B23290E7A006611E3 /* RealmInboxConversation.swift */; };
+		44927957E6871F5A47FF0558 /* ReactiveSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 9B46F86B0DE4800BF8316433 /* ReactiveSwift */; };
+		98A4E641D1C32100990F9A18 /* RealmSwift in Frameworks */ = {isa = PBXBuildFile; productRef = AEA5EC50C3871C84420CB53C /* RealmSwift */; };
+		D5AAE3D414A261FFB94D2E8D /* InventoryLocalRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9AC8087B3E02A42E5DFD1C /* InventoryLocalRepositoryTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -222,6 +225,7 @@
 		29DBFF0C20D15B0500DF9CF2 /* RealmUserNewMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmUserNewMessages.swift; sourceTree = "<group>"; };
 		29E31C2B290C016B004BB386 /* RealmAssignedDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmAssignedDetails.swift; sourceTree = "<group>"; };
 		29EBDA7B23290E7A006611E3 /* RealmInboxConversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmInboxConversation.swift; sourceTree = "<group>"; };
+		9A9AC8087B3E02A42E5DFD1C /* InventoryLocalRepositoryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InventoryLocalRepositoryTests.swift; sourceTree = "<group>"; };
 		AA835E802EBC13F700C6D779 /* project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = project.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -241,6 +245,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				298FB9B6204D9338004DDACC /* Habitica_Database.framework in Frameworks */,
+				98A4E641D1C32100990F9A18 /* RealmSwift in Frameworks */,
+				44927957E6871F5A47FF0558 /* ReactiveSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -431,6 +437,7 @@
 			isa = PBXGroup;
 			children = (
 				298FB9BC204D9338004DDACC /* Info.plist */,
+				9A9AC8087B3E02A42E5DFD1C /* InventoryLocalRepositoryTests.swift */,
 			);
 			path = "Habitica DatabaseTests";
 			sourceTree = "<group>";
@@ -502,6 +509,10 @@
 				298FB9B8204D9338004DDACC /* PBXTargetDependency */,
 			);
 			name = "Habitica DatabaseTests";
+			packageProductDependencies = (
+				AEA5EC50C3871C84420CB53C /* RealmSwift */,
+				9B46F86B0DE4800BF8316433 /* ReactiveSwift */,
+			);
 			productName = "Habitica DatabaseTests";
 			productReference = 298FB9B5204D9338004DDACC /* Habitica DatabaseTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -675,6 +686,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5AAE3D414A261FFB94D2E8D /* InventoryLocalRepositoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1200,6 +1212,16 @@
 			productName = ReactiveSwift;
 		};
 		29B49184305BE59200CC3B15 /* RealmSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 29B49183305BE59200CC3B15 /* XCRemoteSwiftPackageReference "realm-swift" */;
+			productName = RealmSwift;
+		};
+		9B46F86B0DE4800BF8316433 /* ReactiveSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 29B4917D305BE37000CC3B15 /* XCRemoteSwiftPackageReference "ReactiveSwift" */;
+			productName = ReactiveSwift;
+		};
+		AEA5EC50C3871C84420CB53C /* RealmSwift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 29B49183305BE59200CC3B15 /* XCRemoteSwiftPackageReference "realm-swift" */;
 			productName = RealmSwift;

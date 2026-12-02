@@ -1,213 +1,92 @@
 {
-  "configurations" : [
+  "configurations": [
     {
-      "id" : "0D67073B-7B28-4C88-884E-8D86A03B9BDA",
-      "name" : "Address Sanitizer",
-      "options" : {
-        "addressSanitizer" : {
-          "enabled" : true
-        }
-      }
-    },
-    {
-      "id" : "AF1E56D3-D74B-467C-9C84-7E6185C7BC77",
-      "name" : "Thread Sanitizer",
-      "options" : {
-        "threadSanitizerEnabled" : true
-      }
-    },
-    {
-      "id" : "51282E9D-A23D-41D0-AA05-0C9372C41D13",
-      "name" : "German",
-      "options" : {
-        "language" : "de"
-      }
-    },
-    {
-      "id" : "5E50EE02-78E8-4513-B50C-7AEA4CCB2E19",
-      "name" : "English",
-      "options" : {
-        "language" : "en"
-      }
-    },
-    {
-      "id" : "312E8EDA-CF18-4A48-A963-7573957CAE21",
-      "name" : "Czech",
-      "options" : {
-        "language" : "cs"
-      }
-    },
-    {
-      "id" : "A248DCFD-70B7-4426-A079-D7E2D13BB83F",
-      "name" : "Danish",
-      "options" : {
-        "language" : "da"
-      }
-    },
-    {
-      "id" : "EC0907AB-36EB-4822-A4C9-F1B8C0F833C1",
-      "name" : "Spanish",
-      "options" : {
-        "language" : "es"
-      }
-    },
-    {
-      "id" : "82DD6425-E80A-43DE-82EF-35896911263B",
-      "name" : "French",
-      "options" : {
-        "language" : "fr"
-      }
-    },
-    {
-      "id" : "CCC3AB44-5D8B-475E-8EAE-64E8980C6C9E",
-      "name" : "Hebrew",
-      "options" : {
-        "language" : "he"
-      }
-    },
-    {
-      "id" : "A72455F9-F35C-481C-8BDE-B26B5A0BD6C6",
-      "name" : "Croatian",
-      "options" : {
-        "language" : "hr"
-      }
-    },
-    {
-      "id" : "CC7E96FD-37BF-446F-BAFA-FAE20E3BF66E",
-      "name" : "Polish",
-      "options" : {
-        "language" : "pl"
-      }
-    },
-    {
-      "id" : "16E2EDA4-5C5A-4524-976D-380C88FAABFF",
-      "name" : "Portuguese",
-      "options" : {
-        "language" : "pt-BR"
-      }
-    },
-    {
-      "id" : "644F59E3-E469-4DF0-ACBA-09B7B54A347A",
-      "name" : "Romanian",
-      "options" : {
-        "language" : "ro"
-      }
-    },
-    {
-      "id" : "FD9B416C-666A-4FF4-B3DC-6C28F7CF5A6D",
-      "name" : "Russian",
-      "options" : {
-        "language" : "ru"
-      }
-    },
-    {
-      "id" : "0A75615F-9503-4B51-8C17-D09EFB557F60",
-      "name" : "Chinese Simplified",
-      "options" : {
-        "language" : "zh-Hans"
-      }
-    },
-    {
-      "id" : "8F039370-5936-4A16-8110-C01FE39B0976",
-      "name" : "Italian",
-      "options" : {
-        "language" : "it"
-      }
-    },
-    {
-      "id" : "F690C093-1DBF-46F0-8C08-1B0AD11BB238",
-      "name" : "Japanese",
-      "options" : {
-        "language" : "ja"
-      }
-    },
-    {
-      "id" : "1FEFB7A7-63CE-4D4A-9CBA-11BF9E3A61C0",
-      "name" : "Dutch",
-      "options" : {
-        "language" : "nl"
+      "id": "5E50EE02-78E8-4513-B50C-7AEA4CCB2E19",
+      "name": "English",
+      "options": {
+        "language": "en"
       }
     }
   ],
-  "defaultOptions" : {
-    "codeCoverage" : {
-      "targets" : [
+  "defaultOptions": {
+    "codeCoverage": {
+      "targets": [
         {
-          "containerPath" : "container:Habitica.xcodeproj",
-          "identifier" : "D9EB4E8A18CB4A9400BB2094",
-          "name" : "Habitica"
+          "containerPath": "container:Habitica.xcodeproj",
+          "identifier": "D9EB4E8A18CB4A9400BB2094",
+          "name": "Habitica"
         },
         {
-          "containerPath" : "container:Habitica API Client\/Habitica API Client.xcodeproj",
-          "identifier" : "29B586F1204D92CF00301955",
-          "name" : "Habitica API Client"
+          "containerPath": "container:Habitica API Client/Habitica API Client.xcodeproj",
+          "identifier": "29B586F1204D92CF00301955",
+          "name": "Habitica API Client"
         },
         {
-          "containerPath" : "container:Habitica Database\/Habitica Database.xcodeproj",
-          "identifier" : "298FB9AB204D9338004DDACC",
-          "name" : "Habitica Database"
+          "containerPath": "container:Habitica Database/Habitica Database.xcodeproj",
+          "identifier": "298FB9AB204D9338004DDACC",
+          "name": "Habitica Database"
         },
         {
-          "containerPath" : "container:Habitica Models\/Habitica Models.xcodeproj",
-          "identifier" : "298FB9CF204D9403004DDACC",
-          "name" : "Habitica Models"
+          "containerPath": "container:Habitica Models/Habitica Models.xcodeproj",
+          "identifier": "298FB9CF204D9403004DDACC",
+          "name": "Habitica Models"
         }
       ]
     },
-    "environmentVariableEntries" : [
+    "environmentVariableEntries": [
       {
-        "key" : "FB_REFERENCE_IMAGE_DIR",
-        "value" : "$(SOURCE_ROOT)\/$(PROJECT_NAME)Tests\/ReferenceImages"
+        "key": "FB_REFERENCE_IMAGE_DIR",
+        "value": "$(SOURCE_ROOT)/$(PROJECT_NAME)Tests/ReferenceImages"
       },
       {
-        "key" : "IMAGE_DIFF_DIR",
-        "value" : "$(SOURCE_ROOT)\/$(PROJECT_NAME)Tests\/FailureDiffs"
+        "key": "IMAGE_DIFF_DIR",
+        "value": "$(SOURCE_ROOT)/$(PROJECT_NAME)Tests/FailureDiffs"
       }
     ],
-    "language" : "en",
-    "region" : "US",
-    "targetForVariableExpansion" : {
-      "containerPath" : "container:Habitica.xcodeproj",
-      "identifier" : "D94461821AB34F5C0015215E",
-      "name" : "HabiticaTests"
+    "language": "en",
+    "region": "US",
+    "targetForVariableExpansion": {
+      "containerPath": "container:Habitica.xcodeproj",
+      "identifier": "D94461821AB34F5C0015215E",
+      "name": "HabiticaTests"
     },
-    "testExecutionOrdering" : "random"
+    "testExecutionOrdering": "random"
   },
-  "testTargets" : [
+  "testTargets": [
     {
-      "skippedTests" : [
+      "skippedTests": [
         "TaskRepeatablesSummaryInteractorTests"
       ],
-      "target" : {
-        "containerPath" : "container:Habitica.xcodeproj",
-        "identifier" : "D94461821AB34F5C0015215E",
-        "name" : "HabiticaTests"
+      "target": {
+        "containerPath": "container:Habitica.xcodeproj",
+        "identifier": "D94461821AB34F5C0015215E",
+        "name": "HabiticaTests"
       }
     },
     {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Habitica Models\/Habitica Models.xcodeproj",
-        "identifier" : "298FB9D8204D9404004DDACC",
-        "name" : "Habitica ModelsTests"
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Habitica Models/Habitica Models.xcodeproj",
+        "identifier": "298FB9D8204D9404004DDACC",
+        "name": "Habitica ModelsTests"
       }
     },
     {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Habitica API Client\/Habitica API Client.xcodeproj",
-        "identifier" : "29B586FA204D92CF00301955",
-        "name" : "Habitica API ClientTests"
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Habitica API Client/Habitica API Client.xcodeproj",
+        "identifier": "29B586FA204D92CF00301955",
+        "name": "Habitica API ClientTests"
       }
     },
     {
-      "parallelizable" : true,
-      "target" : {
-        "containerPath" : "container:Habitica Database\/Habitica Database.xcodeproj",
-        "identifier" : "298FB9B4204D9338004DDACC",
-        "name" : "Habitica DatabaseTests"
+      "parallelizable": true,
+      "target": {
+        "containerPath": "container:Habitica Database/Habitica Database.xcodeproj",
+        "identifier": "298FB9B4204D9338004DDACC",
+        "name": "Habitica DatabaseTests"
       }
     }
   ],
-  "version" : 1
+  "version": 1
 }

@@ -93,9 +93,7 @@ class TaskFormViewModel: ObservableObject {
             _sunday = Published(initialValue: task?.weekRepeat?.sunday ?? true)
             _daysOfMonth = Published(initialValue: task?.daysOfMonth ?? [])
             _weeksOfMonth = Published(initialValue: task?.weeksOfMonth ?? [])
-            if !weeksOfMonth.isEmpty {
-                _dayOrWeekMonth = Published(initialValue: "week")
-            }
+            _dayOrWeekMonth = Published(initialValue: weeksOfMonth.isEmpty ? "day" : "week")
             _checklistItems = Published(initialValue: task?.checklist.map({ item in
                 return item.detached()
             }) ?? [])

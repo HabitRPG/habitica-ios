@@ -75,7 +75,8 @@ class ConfigRepository {
     private let contentRepository = ContentRepository()
     private let customRetrieveConfig: ((Bool) -> Signal<[String: JSONValue]?, Never>)?
 
-    private var worldState: WorldStateProtocol?
+    // internal so tests can inject events
+    var worldState: WorldStateProtocol?
     private var hasFetchedConfig = false
     
     var onFetchCompleted: (() -> Void)?
@@ -308,14 +309,15 @@ class ConfigRepository {
                                                          startDate: Calendar.current.date(byAdding: .day, value: -3, to: today),
                                                          endDate: Calendar.current.date(byAdding: .day, value: 4, to: today))
         }
-        for event in worldState?.events ?? [] where HabiticaPromotionType.getPromoFromKey(key: event.promo ?? event.eventKey ?? "", startDate: event.start, endDate: event.end) != nil {
-            promo = HabiticaPromotionType.getPromoFromKey(key: event.promo ?? event.eventKey ?? "", startDate: event.start, endDate: event.end)
+        let now = Date()
+        // Skip ended events, so a stale one later in the list can't hide a running promo
+        for event in worldState?.events ?? [] {
+            if let eventPromo = HabiticaPromotionType.getPromoFromKey(key: event.promo ?? event.eventKey ?? "", startDate: event.start, endDate: event.end),
+               eventPromo.endDate > now {
+                promo = eventPromo
+            }
         }
-        if let promo = promo, promo.endDate > Date() {
-            return promo
-        } else {
-            return nil
-        }
+        return promo
     }
     
     func enableIPadUI() -> Bool {

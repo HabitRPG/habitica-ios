@@ -146,6 +146,7 @@ class ParticipantsButtonAttributeProvider: HRPGButtonAttributeProvider, HRPGButt
         bgColorSignal = participantsSignal.map { _ in UIColor.gray600 }
         titleSignal = participantsSignal.signal.map { _ in L10n.viewParticipantProgress }
         enabledSignal = buttonStateSignal.map { $0 != .publishDisabled }
+        challengeProperty.value = challenge
     }
     
     // MARK: HRPGButtonAttributeProvider functions
@@ -186,6 +187,7 @@ class EndChallengeButtonAttributeProvider: HRPGButtonAttributeProvider, HRPGButt
         bgColorSignal = endSignal.map { _ in UIColor.red100 }
         titleSignal = endSignal.signal.map { _ in L10n.endChallenge }
         enabledSignal = buttonStateSignal.map { $0 != .publishDisabled }
+        challengeProperty.value = challenge
     }
     
     // MARK: HRPGButtonAttributeProvider functions

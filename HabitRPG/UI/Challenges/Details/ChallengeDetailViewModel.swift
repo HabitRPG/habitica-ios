@@ -173,8 +173,9 @@ class ChallengeDetailViewModel: ChallengeDetailViewModelProtocol, ChallengeDetai
     }
     
     func setupInfo() {
-        Signal.combineLatest(challengeProperty.signal.skipNil(), challengeMembershipProperty.signal, challengeCreatorProperty.signal)
-            .observeValues {[weak self] (challenge, membership, creator) in
+        // The creator producer starts with the current value, so the section doesn't wait for a leader that may never load
+        disposable.inner.add(SignalProducer.combineLatest(challengeProperty.signal.skipNil(), challengeMembershipProperty.signal, challengeCreatorProperty.producer)
+            .startWithValues {[weak self] (challenge, membership, creator) in
             guard let self = self else {
                 return
             }
@@ -202,11 +203,12 @@ class ChallengeDetailViewModel: ChallengeDetailViewModelProtocol, ChallengeDetai
             }
             infoSection.items = items
             self.infoSectionProperty.value = infoSection
-        }
+        })
     }
     
     func setupTasks() {
-        disposable.inner.add(socialRepository.getChallengeTasks(challengeID: challengeProperty.value?.id ?? "").on(value: {[weak self] (tasks, _) in
+        // challengeID is known from init; challengeProperty is still empty when created from an ID
+        disposable.inner.add(socialRepository.getChallengeTasks(challengeID: challengeID ?? challengeProperty.value?.id ?? "").on(value: {[weak self] (tasks, _) in
             let habitsSection = MultiModelDataSourceSection()
             habitsSection.title = L10n.challengeHabits
             habitsSection.items = tasks.filter({ (task) -> Bool in
@@ -464,8 +466,8 @@ class ChallengeDetailHeaderItem: ConcreteMultiModelDataSourceItem<UITableViewCel
 }
 
 class ChallengeDetailCTAItem: ConcreteMultiModelDataSourceItem<UITableViewCell> {
-    private let isParticipating: Bool
-    private let onTap: () -> Void
+    let isParticipating: Bool
+    let onTap: () -> Void
 
     init(isParticipating: Bool, onTap: @escaping () -> Void) {
         self.isParticipating = isParticipating
@@ -492,8 +494,8 @@ class ChallengeDetailCTAItem: ConcreteMultiModelDataSourceItem<UITableViewCell> 
 
 class ChallengeDetailCreatorItem: ConcreteMultiModelDataSourceItem<UITableViewCell> {
     private let challenge: ChallengeProtocol
-    private let creator: MemberProtocol?
-    private let isOwner: Bool
+    let creator: MemberProtocol?
+    let isOwner: Bool
     private weak var delegate: ChallengeCreatorCellDelegate?
 
     init(challenge: ChallengeProtocol, creator: MemberProtocol?, isOwner: Bool, delegate: ChallengeCreatorCellDelegate?) {

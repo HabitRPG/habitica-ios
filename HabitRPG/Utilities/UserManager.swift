@@ -24,11 +24,27 @@ class UserManager: NSObject {
     private var disposable = CompositeDisposable()
     private let configRepository = ConfigRepository.shared
 
-    private weak var faintViewController: FaintViewController?
+    weak var faintViewController: FaintViewController?
     weak var classSelectionViewController: ClassSelectionViewController?
-    private var lastClassSelectionDisplayed: Date?
-    private var lastQuestCompletionDisplayed: Date?
-    private var lastYesterdailyDialog: Date?
+    var lastClassSelectionDisplayed: Date?
+    var lastQuestCompletionDisplayed: Date?
+    var lastYesterdailyDialog: Date?
+
+    // Presentation seams so tests can run the logic without showing UI
+    var presentFaintScreen: () -> FaintViewController = {
+        let faintView = FaintViewController()
+        faintView.showFullscreen()
+        return faintView
+    }
+    var presentQuestCompleted: (String) -> Void = { questKey in
+        QuestCompletedAlertController(questKey: questKey).enqueue()
+    }
+    var presentYesterdailies: ([TaskProtocol]) -> Void = { tasks in
+        let sheet = HostingBottomSheetController(rootView: RYABottomSheet(tasks: tasks, onCronRun: {
+        }), prefersGrabberVisible: false, interactiveDismiss: false)
+        sheet.show()
+    }
+    var topViewController: () -> UIViewController? = { UIApplication.topViewController() }
 
     @objc public private(set) var isLoggingOut = false
 
@@ -113,7 +129,7 @@ class UserManager: NSObject {
         }).start())
     }
     
-    private func runCron(tasks: [TaskProtocol], uncompletedTaskCount: Int) {
+    func runCron(tasks: [TaskProtocol], uncompletedTaskCount: Int) {
         guard !isLoggingOut else {
             return
         }
@@ -133,12 +149,10 @@ class UserManager: NSObject {
             return
         }
         
-        let sheet = HostingBottomSheetController(rootView: RYABottomSheet(tasks: tasks, onCronRun: {
-        }), prefersGrabberVisible: false, interactiveDismiss: false)
-        sheet.show()
+        presentYesterdailies(tasks)
     }
     
-    private func updateQuestStatus(user: UserProtocol?) {
+    func updateQuestStatus(user: UserProtocol?) {
         guard let user = user,
               user.isValid,
               let partyId = user.party?.id,
@@ -170,7 +184,7 @@ class UserManager: NSObject {
             .start()
     }
     
-    private func onUserUpdated(user: UserProtocol) {
+    func onUserUpdated(user: UserProtocol) {
         guard !isLoggingOut, user.isValid else {
             return
         }
@@ -226,23 +240,20 @@ class UserManager: NSObject {
         #endif
     }
     
-    private func handleQuestCompletion(_ user: UserProtocol) {
+    func handleQuestCompletion(_ user: UserProtocol) {
         if let questKey = user.party?.quest?.completed, !questKey.isEmpty {
             if let lastCompletion = lastQuestCompletionDisplayed, lastCompletion.timeIntervalSinceNow > -360 {
                 return
             }
             lastQuestCompletionDisplayed = Date()
-            let completionView = QuestCompletedAlertController(questKey: questKey)
-            completionView.enqueue()
+            presentQuestCompleted(questKey)
             userRepository.updateUser(key: "party.quest.completed", value: "").observeCompleted {}
         }
     }
     
-    private func checkFainting(user: UserProtocol) -> FaintViewController? {
+    func checkFainting(user: UserProtocol) -> FaintViewController? {
         if user.stats != nil && (user.stats?.health ?? 0) <= 0.0 && faintViewController == nil {
-            let faintView = FaintViewController()
-            faintView.showFullscreen()
-            return faintView
+            return presentFaintScreen()
         }
         return faintViewController
     }
@@ -254,7 +265,7 @@ class UserManager: NSObject {
         }
         if classSelectionViewController == nil {
             let classSelectionController = StoryboardScene.Settings.classSelectionNavigationController.instantiate()
-            if let topController = UIApplication.topViewController() {
+            if let topController = topViewController() {
                 self.classSelectionViewController = classSelectionController.topViewController as? ClassSelectionViewController
                 lastClassSelectionDisplayed = Date()
                 classSelectionController.modalTransitionStyle = .crossDissolve
@@ -308,7 +319,7 @@ class UserManager: NSObject {
         })
     }
     
-    private func scheduleNotifications(reminder: ReminderProtocol, daysPerReminder: Int) -> [String] {
+    func scheduleNotifications(reminder: ReminderProtocol, daysPerReminder: Int) -> [String] {
         var keys = [String]()
         guard let task = reminder.task else {
             return keys
@@ -386,7 +397,7 @@ class UserManager: NSObject {
         return notificationIdentifier
     }
     
-    private func setTimezoneOffset(_ user: UserProtocol) {
+    func setTimezoneOffset(_ user: UserProtocol) {
         let offset = -(NSTimeZone.local.secondsFromGMT() / 60)
         if user.preferences?.timezoneOffset != offset {
             userRepository.updateUser(key: "preferences.timezoneOffset", value: offset).observeCompleted {}

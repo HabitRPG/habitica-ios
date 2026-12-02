@@ -89,6 +89,10 @@ public extension SubscriptionPlanProtocol {
         }
         let interval = interval
         let now = Date()
+        // Unknown plans have no interval; adding 0 months to a past date would loop forever
+        guard interval > 0 || startDate >= now else {
+            return nil
+        }
         let calendar = Calendar.current
         while startDate < now {
             let newDate = calendar.date(byAdding: .month, value: interval, to: startDate)

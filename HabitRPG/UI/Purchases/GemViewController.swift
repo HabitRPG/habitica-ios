@@ -252,10 +252,10 @@ class GemViewController: BaseCollectionViewController, UICollectionViewDelegateF
     }
 
     func purchaseGems(identifier: String) {
-        guard let userID = self.user?.id ?? userRepository.currentUserId else {
+        guard (self.user?.id ?? userRepository.currentUserId) != nil else {
             return
         }
-        PurchaseHandler.shared.purchaseGems(identifier, applicationUsername: String(userID.hashValue)) { _ in
+        PurchaseHandler.shared.purchaseGems(identifier) { _ in
             self.collectionView?.reloadData()
         }
     }
@@ -264,13 +264,6 @@ class GemViewController: BaseCollectionViewController, UICollectionViewDelegateF
         dismiss(animated: true, completion: nil)
     }
     private var giftRecipientUsername = ""
-    
-    private func showGiftSubscriptionModal() {
-        let alertController = GiftingAlertController(title: L10n.giftSubscription, message: L10n.giftGemsAlertText) { username in
-            RouterHandler.shared.handle(.giftSubscription(username: username))
-        }
-        alertController.show()
-    }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == StoryboardSegue.Main.giftGemsSegue.rawValue {

@@ -165,7 +165,9 @@ class LoginViewModel: ObservableObject {
         }
         socialLoginMethod = "apple"
         socialLoginAccessToken = identityToken
-        userRepository.loginApple(identityToken: identityToken, name: name, email: email, allowRegister: false).observeResult {[weak self] (result) in
+        onNoValue(userRepository.loginApple(identityToken: identityToken, name: name, email: email, allowRegister: false)) {[weak self] in
+            self?.viewController?.showError(L10n.Login.authenticationError)
+        }.observeResult {[weak self] (result) in
             switch result {
             case .success(let response):
                 if response == nil || response?.newUser == true {
@@ -231,7 +233,9 @@ class LoginViewModel: ObservableObject {
     
     func beginRegistration() {
         self.showLoadingIndicator = true
-        userRepository.checkEmail(email).on(completed: {
+        onNoValue(userRepository.checkEmail(email)) {
+            self.viewController?.showError(L10n.Login.authenticationError)
+        }.on(completed: {
             self.showLoadingIndicator = false
         }).observeResult({ result in
             switch result {
@@ -256,7 +260,7 @@ class LoginViewModel: ObservableObject {
         } else if socialLoginMethod == "google" {
             responseSignal = userRepository.login(userID: "", network: "google", accessToken: socialLoginAccessToken ?? "", allowRegister: true)
         } else {
-            responseSignal = userRepository.register(username: username, password: password, confirmPassword: password, email: email)
+            responseSignal = userRepository.register(username: username, password: password, confirmPassword: repeatPassword, email: email)
         }
         if socialLoginMethod != nil {
             responseSignal = responseSignal.flatMap(.latest, { response in
@@ -271,7 +275,10 @@ class LoginViewModel: ObservableObject {
                     }
             })
         }
-        responseSignal.observeResult { result in
+        onNoValue(responseSignal) {
+            self.showLoadingIndicator = false
+            self.viewController?.showError(L10n.Login.authenticationError)
+        }.observeResult { result in
                 switch result {
                 case .success(let response):
                     if response == nil {
@@ -294,7 +301,11 @@ class LoginViewModel: ObservableObject {
             .observeResult { result in
                 switch result {
                 case .success(let response):
-                    self.onSuccessfulLogin(response?.newUser ?? false)
+                    guard let response = response else {
+                        self.viewController?.showError(L10n.Login.authenticationError)
+                        return
+                    }
+                    self.onSuccessfulLogin(response.newUser)
                 case .failure:
                     self.showLoadingIndicator = false
                     self.viewController?.showError(L10n.Login.authenticationError)
@@ -302,6 +313,18 @@ class LoginViewModel: ObservableObject {
             }
     }
     
+    /// Rejected requests end without a value; runs `action` in that case so the user gets feedback.
+    private func onNoValue<T, E>(_ signal: Signal<T, E>, _ action: @escaping () -> Void) -> Signal<T, E> {
+        var receivedValue = false
+        return signal.on(terminated: {
+            if !receivedValue {
+                action()
+            }
+        }, value: { _ in
+            receivedValue = true
+        })
+    }
+
     func prefillUsername() {
         if email.isValidEmail() {
             username = String(email.split(separator: "@").first ?? "").replacing(/[\s+]/, with: "")

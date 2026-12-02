@@ -208,12 +208,10 @@ class UserRepository: BaseRepository<UserLocalRepository> {
     
     func login(username: String, password: String) -> Signal<LoginResponseProtocol?, Never> {
         let call = LocalLoginCall(username: username, password: password)
-        
-        return call.objectSignal.merge(with: call.responseSignal.map({ _ -> LoginResponseProtocol? in
-            return nil
-        })).merge(with: call.errorSignal.map({ _ -> LoginResponseProtocol? in
-            return nil
-        }))
+        // Exactly one value per request: the login response, or nil when it failed
+        return call.habiticaResponseSignal.map { response -> LoginResponseProtocol? in
+            return response?.data
+        }
             .on(value: { loginResponse in
             self.updateAuth(response: loginResponse)
         })
@@ -517,7 +515,14 @@ class UserRepository: BaseRepository<UserLocalRepository> {
     }
     
     func purchaseGems(receipt: [String: Any], recipient: String? = nil) -> Signal<HabiticaResponse<APIEmptyResponse>?, Never> {
-        return PurchaseGemsCall(receipt: receipt, recipient: recipient).habiticaResponseSignal
+        let call = PurchaseGemsCall(receipt: receipt, recipient: recipient)
+        // Error statuses arrive as nil, but callers need the server's reason (e.g. RECEIPT_ALREADY_USED).
+        // Registered before habiticaResponseSignal is created, so this observer runs first.
+        var errorResponse: HabiticaResponse<APIEmptyResponse>?
+        call.errorDataSignal.observeValues { data in
+            errorResponse = try? JSONDecoder().decode(HabiticaResponse<APIEmptyResponse>.self, from: data)
+        }
+        return call.habiticaResponseSignal.map { $0 ?? errorResponse }
     }
     
     func sendGems(amount: Int, recipient: String) -> Signal<HabiticaResponse<APIEmptyResponse>?, Never> {
@@ -528,7 +533,7 @@ class UserRepository: BaseRepository<UserLocalRepository> {
         return PurchaseNoRenewSubscriptionCall(identifier: identifier, receipt: receipt, recipient: recipient).objectSignal
     }
     
-    private static var lastSubscriptionCall: Date?
+    static var lastSubscriptionCall: Date?
     func subscribe(sku: String, receipt: String) -> Signal<UserProtocol?, Never> {
         if let lastCall = UserRepository.lastSubscriptionCall, lastCall.timeIntervalSinceNow > -15 {
             return Signal.empty
