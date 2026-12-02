@@ -304,11 +304,11 @@ class ChallengeFormViewModel: ViewModel {
                 // A rejected update sends nil or nothing at all; fail instead of carrying on to dismiss
                 .collect()
                 .promoteError(Error.self)
-                .attemptMap { results -> Result<ChallengeProtocol, Error> in
+                .attemptMap { results -> ChallengeProtocol in
                     guard let challenge = results.first ?? nil else {
-                        return .failure(ChallengeUpdateFailed())
+                        throw ChallengeUpdateFailed()
                     }
-                    return .success(challenge)
+                    return challenge
                 }
                 .flatMap(.latest) { _ in
                     return SignalProducer(ops)

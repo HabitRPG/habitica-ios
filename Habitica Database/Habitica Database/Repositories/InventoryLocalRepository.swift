@@ -166,6 +166,9 @@ public class InventoryLocalRepository: ContentLocalRepository {
         ownedGear.combinedKey = userID + key
         let user = realm.object(ofType: RealmUser.self, forPrimaryKey: userID)
         updateCall { realm in
+            if let legacyRow = realm.object(ofType: RealmOwnedGear.self, forPrimaryKey: nil as String?) {
+                realm.delete(legacyRow)
+            }
             realm.add(ownedGear, update: .modified)
             if let index = user?.purchased?.subscriptionPlan?.mysteryItems.firstIndex(of: key) {
                 user?.purchased?.subscriptionPlan?.mysteryItems.remove(at: index)

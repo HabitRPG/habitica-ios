@@ -579,11 +579,14 @@ class ChallengeFormViewModelTests: RepositoryTestCase {
         let model = try makeViewModel()
         model.configureForEditing(try storeEditableChallenge())
         XCTAssertTrue(waitUntil { model.habits.count == 1 })
+        let fetchesBefore = count("GET challenges/c1")
         model.save()
         waitUntil(timeout: 2) { self.dismissCount > 0 || !model.isSaving }
         XCTAssertFalse(requestedPaths.contains("PUT tasks/t1"), "tasks are not touched after a failed update")
         XCTAssertEqual(dismissCount, 0)
         XCTAssertFalse(model.isSaving)
+        // The rejected edit was already stored locally, so the server version is fetched back
+        XCTAssertTrue(waitUntil { self.count("GET challenges/c1") > fetchesBefore }, "\(requestedPaths)")
     }
 
     func testEditFinishesWhenTaskAnswersArriveOutOfOrder() throws {

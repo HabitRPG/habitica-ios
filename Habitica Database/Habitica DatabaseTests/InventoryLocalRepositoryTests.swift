@@ -429,6 +429,18 @@ final class InventoryLocalRepositoryTests: XCTestCase {
         XCTAssertEqual(realm.object(ofType: RealmUser.self, forPrimaryKey: userID)?.purchased?.subscriptionPlan?.mysteryItems, ["head_mystery_201801"])
     }
 
+    func testReceiveMysteryItemRemovesLegacyRowWithoutKey() {
+        let legacy = RealmOwnedGear()
+        legacy.key = "a_mystery"
+        legacy.userID = userID
+        legacy.isOwned = true
+        add([userWithMysteryItems(["b_mystery"]), legacy])
+        repository.receiveMysteryItem(userID: userID, key: "b_mystery")
+        realm.refresh()
+        XCTAssertNil(realm.object(ofType: RealmOwnedGear.self, forPrimaryKey: nil as String?))
+        XCTAssertEqual(first(repository.getOwnedGear(userID: userID))?.value.map { $0.key }, ["b_mystery"])
+    }
+
     func testReceiveMysteryItemWithEmptyListDoesNotCrash() {
         add([userWithMysteryItems([])])
         repository.receiveMysteryItem(userID: userID, key: "head_mystery_201801")
