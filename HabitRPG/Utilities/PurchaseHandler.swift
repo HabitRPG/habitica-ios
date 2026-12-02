@@ -11,6 +11,39 @@ import SwiftyStoreKit
 import StoreKit
 import Habitica_Models
 
+/// The App Store calls PurchaseHandler makes, so tests can replace them.
+protocol PurchaseStore {
+    func purchaseProduct(_ productId: String, applicationUsername: String, completion: @escaping (PurchaseResult) -> Void)
+    func fetchReceipt(completion: @escaping (FetchReceiptResult) -> Void)
+    func finishTransaction(_ transaction: PaymentTransaction)
+    /// Product IDs of verified, unrevoked StoreKit entitlements for this Apple ID.
+    func currentEntitlementProductIDs() async -> [String]
+}
+
+struct SwiftyStoreKitPurchaseStore: PurchaseStore {
+    func purchaseProduct(_ productId: String, applicationUsername: String, completion: @escaping (PurchaseResult) -> Void) {
+        SwiftyStoreKit.purchaseProduct(productId, quantity: 1, atomically: false, applicationUsername: applicationUsername, completion: completion)
+    }
+
+    func fetchReceipt(completion: @escaping (FetchReceiptResult) -> Void) {
+        SwiftyStoreKit.fetchReceipt(forceRefresh: false, completion: completion)
+    }
+
+    func finishTransaction(_ transaction: PaymentTransaction) {
+        SwiftyStoreKit.finishTransaction(transaction)
+    }
+
+    func currentEntitlementProductIDs() async -> [String] {
+        var identifiers = [String]()
+        for await result in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, transaction.revocationDate == nil {
+                identifiers.append(transaction.productID)
+            }
+        }
+        return identifiers
+    }
+}
+
 class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
     @objc static let shared = PurchaseHandler()
 
@@ -24,8 +57,6 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                                           "com.habitrpg.ios.habitica.norenew_subscription.6month", "com.habitrpg.ios.habitica.norenew_subscription.12month"
     ]
     
-    static let gryphatriceIdentifier = "com.habitrpg.ios.Habitica.pets.Gryphatrice_Jubilant"
-    
     static let habiticaSubMapping = [
         "subscription1month": "basic_earned",
         "com.habitrpg.ios.habitica.subscription.3month": "basic_3mo",
@@ -33,11 +64,12 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
         "com.habitrpg.ios.habitica.subscription.12month": "basic_12mo"
     ]
     
+    static let subscriptionGroupID = "20345996"
+
     static let habiticaSubMappingReversed = Dictionary(uniqueKeysWithValues: habiticaSubMapping.map { ($1, $0) })
     
-    private let itunesSharedSecret = Secrets.itunesSharedSecret
-    private let appleValidator: AppleReceiptValidator
-    private let userRepository = UserRepository()
+    private let userRepository: UserRepository
+    private let store: PurchaseStore
     
     var pendingGifts = [String: String]()
     var wasSubscriptionCancelled: Bool?
@@ -45,12 +77,10 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
     private var inFlightTransactionIdentifiers = Set<String>()
 
     private var hasCompletionHandler = false
-    override private init() {
-        #if DEBUG
-            appleValidator = AppleReceiptValidator(service: .sandbox, sharedSecret: itunesSharedSecret)
-        #else
-            appleValidator = AppleReceiptValidator(service: .production, sharedSecret: itunesSharedSecret)
-        #endif
+    init(userRepository: UserRepository = UserRepository(), store: PurchaseStore = SwiftyStoreKitPurchaseStore()) {
+        self.userRepository = userRepository
+        self.store = store
+        super.init()
     }
     
     /// False when IAPs are blocked (Screen Time, MDM or parental controls).
@@ -90,7 +120,7 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 logger.log(format: "Purchase: %@", level: .warning, arguments: getVaList([product.payment.productIdentifier]))
             }
         }
-        SwiftyStoreKit.fetchReceipt(forceRefresh: false) { [weak self] result in
+        self.store.fetchReceipt { [weak self] result in
             switch result {
             case .success(let receiptData):
                 self?.userRepository.getUser().take(first: 1).on(value: { user in
@@ -113,7 +143,7 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
             if self.isInAppPurchase(productIdentifier) {
                 self.activatePurchase(productIdentifier, receipt: receiptData) { status in
                     if status {
-                        SwiftyStoreKit.finishTransaction(transaction)
+                        self.store.finishTransaction(transaction)
                     }
                 }
             } else if self.isSubscription(productIdentifier) {
@@ -122,27 +152,27 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                     (user.purchased?.subscriptionPlan?.customerId == transaction.original?.transactionIdentifier
                      && transaction.original?.transactionIdentifier != transaction.transactionIdentifier
                      && PurchaseHandler.habiticaSubMapping[transaction.payment.productIdentifier] != user.purchased?.subscriptionPlan?.planId) {
-                    applySubscription(transaction: transaction)
+                    applySubscription(transaction: transaction, receipt: receiptData)
                 }
             } else if self.isNoRenewSubscription(productIdentifier) {
                 self.activateNoRenewSubscription(productIdentifier, receipt: receiptData, recipientID: self.pendingGifts[productIdentifier]) { status in
                     if status {
                         self.pendingGifts.removeValue(forKey: productIdentifier)
-                        SwiftyStoreKit.finishTransaction(transaction)
+                        self.store.finishTransaction(transaction)
                     }
                 }
             }
         } else if transaction.transactionState == .failed {
-            SwiftyStoreKit.finishTransaction(transaction)
+            self.store.finishTransaction(transaction)
         }
     }
     
-    func purchaseGems(_ identifier: String, applicationUsername: String, completion: @escaping (Bool) -> Void) {
+    func purchaseGems(_ identifier: String, completion: @escaping (Bool) -> Void) {
         if !isAllowedToMakePurchases() {
             completion(false)
             return
         }
-        SwiftyStoreKit.purchaseProduct(identifier, quantity: 1, atomically: false, applicationUsername: applicationUsername) { (result) in
+        store.purchaseProduct(identifier, applicationUsername: AuthenticationManager.shared.currentUserId ?? "") { (result) in
             switch result {
             case .success(let product):
                 self.markInFlight(product.transaction)
@@ -151,38 +181,33 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 self.handle(error: error)
                 completion(false)
             case .deferred:
-                return
+                completion(false)
             }
         }
     }
 
-    func giftGems(_ identifier: String, applicationUsername: String, recipientID: String, completion: @escaping (Bool) -> Void) {
+    func giftGems(_ identifier: String, recipientID: String, completion: @escaping (Bool) -> Void) {
         if isAllowedToMakePurchases() {
             pendingGifts[identifier] = recipientID
         }
-        purchaseGems(identifier, applicationUsername: applicationUsername, completion: completion)
+        purchaseGems(identifier, completion: completion)
     }
     
     func purchaseSubscription(_ identifier: String, completion: @escaping (Bool) -> Void) {
-        SwiftyStoreKit.purchaseProduct(identifier, atomically: false) { result in
+        store.purchaseProduct(identifier, applicationUsername: "") { result in
             switch result {
             case .success(let product):
                 self.markInFlight(product.transaction)
-                SwiftyStoreKit.verifyReceipt(using: self.appleValidator) { verificationResult in
-                    switch verificationResult {
-                    case .success(let receipt):
-                        if self.isValidSubscription(identifier, receipt: receipt) == true {
-                            self.activateSubscription(identifier, receipt: receipt) { status in
-                                if status {
-                                    SwiftyStoreKit.finishTransaction(product.transaction)
-                                }
-                                self.clearInFlight(product.transaction)
-                                completion(status)
+                // The server validates the receipt with Apple, so the app only forwards it
+                self.store.fetchReceipt { receiptResult in
+                    switch receiptResult {
+                    case .success(let receiptData):
+                        self.activateSubscription(identifier, receipt: receiptData) { status in
+                            if status {
+                                self.store.finishTransaction(product.transaction)
                             }
-                        } else {
-                            SwiftyStoreKit.finishTransaction(product.transaction)
                             self.clearInFlight(product.transaction)
-                            completion(false)
+                            completion(status)
                         }
                     case .error(let error):
                         self.handle(error: error)
@@ -195,18 +220,17 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 completion(false)
             case .deferred:
                 completion(false)
-                return
             }
         }
     }
     
     func verifyPurchase(_ product: PurchaseDetails, completion: @escaping (Bool) -> Void = { _ in }) {
-        SwiftyStoreKit.fetchReceipt(forceRefresh: false) { result in
+        self.store.fetchReceipt { result in
             switch result {
             case .success(let receiptData):
                 self.activatePurchase(product.productId, receipt: receiptData) { status in
                     if status && product.needsFinishTransaction {
-                        SwiftyStoreKit.finishTransaction(product.transaction)
+                        self.store.finishTransaction(product.transaction)
                     }
                     self.clearInFlight(product.transaction)
                     completion(status)
@@ -247,7 +271,10 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
         }
         let signal = userRepository.purchaseGems(receipt: ["receipt": receipt.base64EncodedString(options: NSData.Base64EncodingOptions(rawValue: 0))], recipient: recipientID)
         signal.observeValues {[weak self] (result) in
-            if result?.error?.isEmpty != true || result?.error == "RECEIPT_ALREADY_USED" {
+            // nil means the call failed: keep the transaction unfinished so StoreKit redelivers it
+            // The server reports a reused receipt as an error with the reason in `message`
+            let alreadyUsed = result?.error == "RECEIPT_ALREADY_USED" || result?.message == "RECEIPT_ALREADY_USED"
+            if result?.success == true || alreadyUsed {
                 if recipientID != nil {
                     self?.pendingGifts.removeValue(forKey: identifier)
                 }
@@ -257,8 +284,11 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 finish(false)
             }
         }
-        signal.observeCompleted {
-            finish(false)
+        // Also on interrupted: an already-ended signal (e.g. the throttled Signal.empty) never sends completed
+        signal.observe { event in
+            if event.isTerminating {
+                finish(false)
+            }
         }
     }
 
@@ -288,8 +318,11 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 finish(false)
             }
         }
-        signal.observeCompleted {
-            finish(false)
+        // Also on interrupted: an already-ended signal (e.g. the throttled Signal.empty) never sends completed
+        signal.observe { event in
+            if event.isTerminating {
+                finish(false)
+            }
         }
     }
 
@@ -298,12 +331,8 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
     }
 
     private var isActivatingSubscription = false
-    func activateSubscription(_ identifier: String, receipt: ReceiptInfo, completion: @escaping (Bool) -> Void) {
+    func activateSubscription(_ identifier: String, receipt: Data, completion: @escaping (Bool) -> Void) {
         if isActivatingSubscription {
-            completion(false)
-            return
-        }
-        guard let lastReceipt = receipt["latest_receipt"] as? String else {
             completion(false)
             return
         }
@@ -317,13 +346,16 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
             self?.isActivatingSubscription = false
             completion(status)
         }
-        let signal = userRepository.subscribe(sku: identifier, receipt: lastReceipt)
+        let signal = userRepository.subscribe(sku: identifier, receipt: receipt.base64EncodedString())
         signal.observeValues { [weak self] _ in
             self?.userRepository.retrieveUser(forced: true).observeCompleted {}
             finish(true)
         }
-        signal.observeCompleted {
-            finish(false)
+        // Also on interrupted: an already-ended signal (e.g. the throttled Signal.empty) never sends completed
+        signal.observe { event in
+            if event.isTerminating {
+                finish(false)
+            }
         }
     }
     
@@ -347,102 +379,72 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
         return  PurchaseHandler.noRenewSubscriptionIdentifiers.contains(identifier)
     }
     
-    func isValidSubscription(_ identifier: String, receipt: ReceiptInfo) -> Bool {
-        if !isSubscription(identifier) {
-            return false
-        }
-        let purchaseResult = SwiftyStoreKit.verifySubscription(
-            ofType: .autoRenewable,
-            productId: identifier,
-            inReceipt: receipt,
-            validUntil: Date()
-        )
-        switch purchaseResult {
-        case .purchased:
-            return true
-        case .expired:
-            return false
-        case .notPurchased:
-            return false
-        }
+    /// Auto-renewable subscriptions StoreKit reports as active for this Apple ID, verified on device.
+    func activeSubscriptionIDs() async -> [String] {
+        return await store.currentEntitlementProductIDs().filter { isSubscription($0) }
     }
     
-    func applySubscription(transaction: SKPaymentTransaction) {
-        if SwiftyStoreKit.localReceiptData == nil {
-            return
-        }
-        SwiftyStoreKit.verifyReceipt(using: appleValidator, completion: {[weak self] (verificationResult) in
-            switch verificationResult {
-            case .success(let receipt):
-                if self?.isValidSubscription(transaction.payment.productIdentifier, receipt: receipt) == true {
-                    self?.activateSubscription(transaction.payment.productIdentifier, receipt: receipt) { status in
-                        if status {
-                            SwiftyStoreKit.finishTransaction(transaction)
-                        }
-                    }
-                } else {
-                    SwiftyStoreKit.finishTransaction(transaction)
-                }
-            case .error(let error):
-                self?.handle(error: error)
+    func applySubscription(transaction: SKPaymentTransaction, receipt: Data) {
+        let identifier = transaction.payment.productIdentifier
+        Task { @MainActor in
+            guard await activeSubscriptionIDs().contains(identifier) else {
+                // A replayed transaction of a plan that already ended: nothing to activate
+                self.store.finishTransaction(transaction)
+                return
             }
-        })
-    }
-    
-    private func cancelSubscription(purchaseItem: ReceiptItem) {
-        if let expirationDate = purchaseItem.subscriptionExpirationDate, expirationDate < Date() {
-            userRepository.cancelSubscription().observeCompleted {}
+            activateSubscription(identifier, receipt: receipt) { status in
+                if status {
+                    self.store.finishTransaction(transaction)
+                }
+            }
         }
-        wasSubscriptionCancelled = true
     }
     
     func getRecentSubscriptionRenewal(user: UserProtocol, onResult: @escaping (Product.SubscriptionInfo.RenewalInfo?) -> Void) {
-        // Without a local receipt, verifyReceipt starts a receipt refresh, which prompts for sign-in or shows a store error.
-        guard SwiftyStoreKit.localReceiptData != nil else {
-            return
-        }
+        // Copy what we need now: the user object must not be read after the await
         let searchedID = user.purchased?.subscriptionPlan?.customerId
-        SwiftyStoreKit.verifyReceipt(using: self.appleValidator) { result in
-            switch result {
-            case .success(let receipt):
-                let sku = PurchaseHandler.habiticaSubMappingReversed[user.purchased?.subscriptionPlan?.planId ?? ""] ?? ""
-                let verifyResult = SwiftyStoreKit.verifySubscriptions(productIds: Set(arrayLiteral: sku), inReceipt: receipt)
-                switch verifyResult {
-                case .expired(expiryDate: _, items: let items):
-                    self.processItemsForCancellation(items: items, searchedID: searchedID)
-                default:
-                        Task {
-                            do {
-                                let statuses = try await Product.SubscriptionInfo.status(for: "20345996")
-                                var latestRenewalInfo: Product.SubscriptionInfo.RenewalInfo?
-                                for status in statuses {
-                                    guard case .verified(let renewalInfo) = status.renewalInfo else {
-                                        continue
-                                    }
-                                    if latestRenewalInfo == nil {
-                                        latestRenewalInfo = renewalInfo
-                                    }
-                                    if let latestRenewal = latestRenewalInfo, renewalInfo.recentSubscriptionStartDate > latestRenewal.recentSubscriptionStartDate {
-                                        latestRenewalInfo = renewalInfo
-                                    }
-                                }
-                                onResult(latestRenewalInfo)
-                            } catch let error {
-                                print(error)
-                            }
-                    }
-                }
-            case .error:
+        let isTerminated = user.purchased?.subscriptionPlan?.dateTerminated != nil
+        Task { @MainActor in
+            let statuses: [Product.SubscriptionInfo.Status]
+            do {
+                statuses = try await Product.SubscriptionInfo.status(for: PurchaseHandler.subscriptionGroupID)
+            } catch {
+                logger.log(error)
                 return
             }
+            let userStatus = statuses.first { status in
+                guard let searchedID = searchedID, case .verified(let transaction) = status.transaction else {
+                    return false
+                }
+                return String(transaction.originalID) == searchedID || String(transaction.id) == searchedID
+            }
+            // The Apple plan behind this Habitica subscription has ended, so end it on the server too
+            if let status = userStatus, status.state == .expired || status.state == .revoked {
+                if !isTerminated {
+                    userRepository.cancelSubscription().observeCompleted {}
+                }
+                wasSubscriptionCancelled = true
+                return
+            }
+            var latestRenewalInfo: Product.SubscriptionInfo.RenewalInfo?
+            for status in statuses {
+                guard case .verified(let renewalInfo) = status.renewalInfo else {
+                    continue
+                }
+                if let latest = latestRenewalInfo, renewalInfo.recentSubscriptionStartDate <= latest.recentSubscriptionStartDate {
+                    continue
+                }
+                latestRenewalInfo = renewalInfo
+            }
+            onResult(latestRenewalInfo)
         }
     }
     
     private func checkForCancellation(user: UserProtocol) {
         getRecentSubscriptionRenewal(user: user) { latestRenewalInfo in
             if let renewalInfo = latestRenewalInfo {
-                let isCancelled = renewalInfo.expirationReason != nil && renewalInfo.expirationReason != .billingError
-                if !renewalInfo.willAutoRenew || isCancelled || (renewalInfo.expirationReason == .billingError && !renewalInfo.isInBillingRetry) {
+                if PurchaseHandler.shouldCancel(willAutoRenew: renewalInfo.willAutoRenew, expirationReason: renewalInfo.expirationReason,
+                                                isInBillingRetry: renewalInfo.isInBillingRetry) {
                     self.userRepository.cancelSubscription().observeCompleted {
                         self.wasSubscriptionCancelled = true
                     }
@@ -451,19 +453,12 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
         }
     }
     
-    private func processItemsForCancellation(items: [ReceiptItem], searchedID: String?) {
-        var latestItem: ReceiptItem?
-        for item in items where (item.originalTransactionId == searchedID || item.transactionId == searchedID) {
-            if let latest = latestItem?.purchaseDate, latest > item.purchaseDate {
-                continue
-            }
-            latestItem = item
-        }
-        if let item = latestItem, item.subscriptionExpirationDate != nil {
-            self.cancelSubscription(purchaseItem: item)
-        }
+    /// Whether the Apple renewal state means the Habitica subscription should be cancelled.
+    static func shouldCancel(willAutoRenew: Bool, expirationReason: Product.SubscriptionInfo.RenewalInfo.ExpirationReason?, isInBillingRetry: Bool) -> Bool {
+        let isCancelled = expirationReason != nil && expirationReason != .billingError
+        return !willAutoRenew || isCancelled || (expirationReason == .billingError && !isInBillingRetry)
     }
-    
+
     private func handle(error: SKError) {
         logger.record(error: error)
     }

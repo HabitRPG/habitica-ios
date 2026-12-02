@@ -90,7 +90,8 @@ extension UIColor {
         let hexString: String = String(rgba.dropFirst())
         var hexValue: UInt64 = 0
         
-        guard Scanner(string: hexString).scanHexInt64(&hexValue) else {
+        // Scanner accepts a valid prefix ("12G", "0x12"), so reject anything that isn't purely hex digits
+        guard hexString.allSatisfy({ $0.isASCII && $0.isHexDigit }), Scanner(string: hexString).scanHexInt64(&hexValue) else {
             throw UIColorInputError.unableToScanHexValue
         }
         
@@ -271,9 +272,9 @@ func lighter(by percentage: CGFloat=30.0) -> UIColor {
     func adjust(by percentage: CGFloat=30.0) -> UIColor {
         var red: CGFloat=0, green: CGFloat=0, blue: CGFloat=0, alpha: CGFloat=0
         if self.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
-            return UIColor(red: min(red + percentage/100, 1.0),
-                           green: min(green + percentage/100, 1.0),
-                           blue: min(blue + percentage/100, 1.0),
+            return UIColor(red: min(max(red + percentage/100, 0), 1.0),
+                           green: min(max(green + percentage/100, 0), 1.0),
+                           blue: min(max(blue + percentage/100, 0), 1.0),
                            alpha: alpha)
         } else {
             return self

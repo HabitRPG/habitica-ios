@@ -47,14 +47,4 @@ class AuthenticationManager {
         currentUserId = userId
         currentUserKey = key
     }
-
-    func clearAuthenticationForAllUsers() {
-        currentUserId = nil
-        currentUserKey = nil
-    }
-
-    func clearAuthentication(userId: String) {
-        // Will be used once we support multiple users
-        clearAuthenticationForAllUsers()
-    }
 }

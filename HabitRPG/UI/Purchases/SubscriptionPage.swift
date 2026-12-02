@@ -90,8 +90,6 @@ struct SubscriptionOptionStack: View {
 }
 
 class SubscriptionViewModel: BaseSubscriptionViewModel {
-    let appleValidator: AppleReceiptValidator
-    let itunesSharedSecret = Secrets.itunesSharedSecret
     let userRepository = UserRepository()
     let inventoryRepository = InventoryRepository()
     let configRepository = ConfigRepository.shared
@@ -130,11 +128,6 @@ class SubscriptionViewModel: BaseSubscriptionViewModel {
     }
 
     init(presentationPoint: PresentationPoint?) {
-        #if DEBUG
-            appleValidator = AppleReceiptValidator(service: .production, sharedSecret: itunesSharedSecret)
-        #else
-            appleValidator = AppleReceiptValidator(service: .production, sharedSecret: itunesSharedSecret)
-        #endif
         self.presentationPoint = presentationPoint
         
         super.init()
@@ -216,53 +209,28 @@ class SubscriptionViewModel: BaseSubscriptionViewModel {
         }
     }
     
-    func isSubscription(_ identifier: String) -> Bool {
-        return  PurchaseHandler.subscriptionIdentifiers.contains(identifier)
-    }
-
-    func isValidSubscription(_ identifier: String, receipt: ReceiptInfo) -> Bool {
-        if !isSubscription(identifier) {
-            return false
-        }
-        let purchaseResult = SwiftyStoreKit.verifySubscription(
-            ofType: .autoRenewable,
-            productId: identifier,
-            inReceipt: receipt,
-            validUntil: Date()
-        )
-        switch purchaseResult {
-        case .purchased:
-            return true
-        case .expired:
-            return false
-        case .notPurchased:
-            return false
-        }
-    }
- 
     func checkForExistingSubscription() {
         isRestoringPurchase = true
-        SwiftyStoreKit.verifyReceipt(using: self.appleValidator, forceRefresh: true) { result in
+        // forceRefresh fetches the receipt from Apple (e.g. on a new device); the server validates it
+        SwiftyStoreKit.fetchReceipt(forceRefresh: true) { result in
             switch result {
-            case .success(let verifiedReceipt):
-                let purchases = verifiedReceipt["latest_receipt_info"] as? [ReceiptInfo] ?? []
-                let validIdentifier = purchases
-                    .compactMap { $0["product_id"] as? String }
-                    .first { self.isValidSubscription($0, receipt: verifiedReceipt) }
-                guard let identifier = validIdentifier else {
-                    self.isRestoringPurchase = false
-                    self.showNoActiveSubscriptionAlert()
-                    return
-                }
-                PurchaseHandler.shared.activateSubscription(identifier, receipt: verifiedReceipt) { success in
-                    self.isRestoringPurchase = false
-                    if !success {
+            case .success(let receiptData):
+                Task { @MainActor in
+                    guard let identifier = await PurchaseHandler.shared.activeSubscriptionIDs().first else {
+                        self.isRestoringPurchase = false
                         self.showNoActiveSubscriptionAlert()
+                        return
+                    }
+                    PurchaseHandler.shared.activateSubscription(identifier, receipt: receiptData) { success in
+                        self.isRestoringPurchase = false
+                        if !success {
+                            self.showNoActiveSubscriptionAlert()
+                        }
                     }
                 }
             case .error(let error):
                 self.isRestoringPurchase = false
-                logger.log("Receipt verification failed: \(error)", level: .error)
+                logger.log("Receipt fetch failed: \(error)", level: .error)
                 self.showNoActiveSubscriptionAlert()
             }
         }

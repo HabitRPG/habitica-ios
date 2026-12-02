@@ -162,11 +162,14 @@ public class InventoryLocalRepository: ContentLocalRepository {
         ownedGear.key = key
         ownedGear.userID = userID
         ownedGear.isOwned = true
+        // Same primary key format as gear synced from the server
+        ownedGear.combinedKey = userID + key
         let user = realm.object(ofType: RealmUser.self, forPrimaryKey: userID)
         updateCall { realm in
             realm.add(ownedGear, update: .modified)
-            let index = user?.purchased?.subscriptionPlan?.mysteryItems.firstIndex(of: key)
-            user?.purchased?.subscriptionPlan?.mysteryItems.remove(at: index ?? 0)
+            if let index = user?.purchased?.subscriptionPlan?.mysteryItems.firstIndex(of: key) {
+                user?.purchased?.subscriptionPlan?.mysteryItems.remove(at: index)
+            }
         }
     }
     
@@ -250,7 +253,7 @@ public class InventoryLocalRepository: ContentLocalRepository {
     }
     
     public func getArmoireRemainingCount(userID: String) -> SignalProducer<ReactiveResults<[GearProtocol]>, ReactiveSwiftRealmError> {
-        return RealmOwnedGear.findBy(query: "isOwned == true")
+        return RealmOwnedGear.findBy(predicate: NSPredicate(format: "isOwned == true && userID == %@", userID))
             .map { gear in
                 return gear.map { item in
                     item.key

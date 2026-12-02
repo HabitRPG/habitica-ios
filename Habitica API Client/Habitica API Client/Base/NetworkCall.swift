@@ -88,21 +88,36 @@ open class NetworkCall {
     
     // One session per URLSessionConfiguration so connections and TLS handshakes are reused across calls.
     private static let sessionLock = NSLock()
-    private static var sessions = [ObjectIdentifier: URLSession]()
+    // Holds the configuration too: once it is freed its ObjectIdentifier can be reused by a different configuration
+    private static var sessions = [ObjectIdentifier: (configuration: URLSessionConfiguration, session: URLSession)]()
     
     private static func session(for urlConfiguration: URLSessionConfiguration) -> URLSession {
         sessionLock.lock()
         defer { sessionLock.unlock() }
         let key = ObjectIdentifier(urlConfiguration)
-        if let session = sessions[key] {
-            return session
+        if let cached = sessions[key] {
+            return cached.session
         }
         let session = URLSession(configuration: urlConfiguration, delegate: nil, delegateQueue: OperationQueue.main)
-        sessions[key] = session
+        sessions[key] = (urlConfiguration, session)
         return session
     }
     
-    public static var retryPolicy: () -> (timeoutSeconds: Int, maxRetries: Int, backoffMillis: Int) = { (180, 0, 1000) }
+    // Locked because calls read it from background threads while the config (or a test) replaces it
+    private static let retryPolicyLock = NSLock()
+    private static var storedRetryPolicy: () -> (timeoutSeconds: Int, maxRetries: Int, backoffMillis: Int) = { (180, 0, 1000) }
+    public static var retryPolicy: () -> (timeoutSeconds: Int, maxRetries: Int, backoffMillis: Int) {
+        get {
+            retryPolicyLock.lock()
+            defer { retryPolicyLock.unlock() }
+            return storedRetryPolicy
+        }
+        set {
+            retryPolicyLock.lock()
+            defer { retryPolicyLock.unlock() }
+            storedRetryPolicy = newValue
+        }
+    }
     private static let retryableStatusCodes: Set<Int> = [502, 503, 504]
 
     static func clampedRetryPolicy() -> (timeout: TimeInterval, maxRetries: Int, backoff: TimeInterval) {

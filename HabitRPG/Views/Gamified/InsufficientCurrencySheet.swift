@@ -59,7 +59,7 @@ struct InsufficientGemsSheet: View {
                                               title: Text(L10n.moreGemsMessage),
                                               content: Text(L10n.gemsSupportDevelopers)) {
             HabiticaButtonUI(label: Text(price.isEmpty ? L10n.loading : L10n.xGemsForY(4, price)), color: Color(ThemeService.shared.theme.fixedTintColor)) {
-                PurchaseHandler.shared.purchaseGems(PurchaseHandler.IAPIdentifiers[0], applicationUsername: "") { _ in
+                PurchaseHandler.shared.purchaseGems(PurchaseHandler.IAPIdentifiers[0]) { _ in
                     presentationManager.dismiss()
                 }
             }.disabled(price.isEmpty)

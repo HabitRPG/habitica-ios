@@ -284,6 +284,8 @@ class ChallengeFormViewModel: ViewModel {
         }
     }
     
+    private struct ChallengeUpdateFailed: Error {}
+
     func save() {
         if isSaving {
             return
@@ -299,6 +301,15 @@ class ChallengeFormViewModel: ViewModel {
             let ops = taskOps(allTasks: allTasks)
             call = socialRepository.updateChallenge(challenge: getUpdatedChallenge())
                 .take(first: 1)
+                // A rejected update sends nil or nothing at all; fail instead of carrying on to dismiss
+                .collect()
+                .promoteError(Error.self)
+                .attemptMap { results -> Result<ChallengeProtocol, Error> in
+                    guard let challenge = results.first ?? nil else {
+                        return .failure(ChallengeUpdateFailed())
+                    }
+                    return .success(challenge)
+                }
                 .flatMap(.latest) { _ in
                     return SignalProducer(ops)
                 }.flatMap(.concat, { op in
@@ -332,6 +343,10 @@ class ChallengeFormViewModel: ViewModel {
                     self.dismiss()
                 case .failure:
                     self.isSaving = false
+                    // updateChallenge already stored the edits locally; restore the server version
+                    if let challengeID = self.editedChallenge?.id {
+                        self.socialRepository.retrieveChallenge(challengeID: challengeID).observeCompleted {}
+                    }
                 }
             })
     }

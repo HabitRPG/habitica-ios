@@ -19,8 +19,25 @@ final class StubURLProtocol: URLProtocol {
         var delay: TimeInterval = 0
     }
 
-    static var responses: [String: Response] = [:]
-    static var requests: [URLRequest] = []
+    // Locked: URL loading appends from its own thread while tests read on main
+    private static let lock = NSLock()
+    private static var storedResponses: [String: Response] = [:]
+    private static var storedRequests: [URLRequest] = []
+
+    static var responses: [String: Response] {
+        get { lock.lock(); defer { lock.unlock() }; return storedResponses }
+        set { lock.lock(); defer { lock.unlock() }; storedResponses = newValue }
+    }
+
+    static var requests: [URLRequest] {
+        get { lock.lock(); defer { lock.unlock() }; return storedRequests }
+        set { lock.lock(); defer { lock.unlock() }; storedRequests = newValue }
+    }
+
+    private static func record(_ request: URLRequest) {
+        lock.lock(); defer { lock.unlock() }
+        storedRequests.append(request)
+    }
 
     /// Key is "METHOD path", path relative to the API root, e.g. "POST tasks/user".
     static func key(method: String, path: String) -> String {
@@ -48,7 +65,7 @@ final class StubURLProtocol: URLProtocol {
         let path = StubURLProtocol.apiPath(request)
         // ConfigRepository refetches on every auth change; keep that out of the assertions
         if path != "client-config" {
-            StubURLProtocol.requests.append(recorded)
+            StubURLProtocol.record(recorded)
         }
         let stub = StubURLProtocol.responses[StubURLProtocol.key(method: request.httpMethod ?? "GET", path: path)]
             ?? Response(status: 404, body: "{\"success\":false,\"error\":\"NotFound\"}")
