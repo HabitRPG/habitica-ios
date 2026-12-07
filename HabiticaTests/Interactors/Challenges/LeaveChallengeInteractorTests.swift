@@ -205,16 +205,16 @@ class LeaveChallengeInteractorTests: RepositoryTestCase {
         XCTAssertTrue(outputs.isEmpty)
     }
 
-    func testPromptAnsweredTwiceLeavesTwice() {
-        // the prompt signal is never completed, so a second answer on the same prompt sends again
+    func testPromptAnsweredTwiceLeavesOnce() {
+        // one prompt, one answer: a second tap on the same prompt is ignored
         stubSuccess()
         interactor.run(with: challenge("c1"))
         interactor.answer(leave: true, keepTasks: true)
         waitForOutputs()
         interactor.answer(leave: true, keepTasks: true)
-        waitForRequests(4)
-        waitForOutputs(2)
-        XCTAssertEqual(outputs, [false, false])
+        drain()
+        XCTAssertEqual(requestedPaths.filter { $0 == "POST challenges/c1/leave" }.count, 1)
+        XCTAssertEqual(outputs, [false])
     }
 
     func testSecondRunAfterClosingLeaves() {

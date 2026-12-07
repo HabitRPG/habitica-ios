@@ -131,8 +131,14 @@ class ChallengeDetailViewModelTests: RepositoryTestCase {
         }
         let viewModel = makeViewModel(challenge)
         viewModel.viewDidLoad()
-        XCTAssertTrue(waitUntil { infoItems(viewModel).count >= 3 })
+        // The section shows up before the leader is loaded, so wait for the creator too
+        XCTAssertTrue(waitUntil { creatorItem(viewModel)?.creator != nil })
         return viewModel
+    }
+
+    private func creatorItem(_ viewModel: ChallengeDetailViewModel) -> ChallengeDetailCreatorItem? {
+        let items = infoItems(viewModel)
+        return items.count >= 3 ? items[2] as? ChallengeDetailCreatorItem : nil
     }
 
     // MARK: Init
@@ -227,8 +233,8 @@ class ChallengeDetailViewModelTests: RepositoryTestCase {
         try storeMember(userID)
         let viewModel = makeViewModel(challenge)
         viewModel.viewDidLoad()
-        XCTAssertTrue(waitUntil { infoItems(viewModel).count >= 3 })
-        let creator = try XCTUnwrap(infoItems(viewModel)[2] as? ChallengeDetailCreatorItem)
+        XCTAssertTrue(waitUntil { creatorItem(viewModel)?.creator != nil })
+        let creator = try XCTUnwrap(creatorItem(viewModel))
         XCTAssertTrue(creator.isOwner)
         XCTAssertEqual(creator.creator?.id, userID)
     }

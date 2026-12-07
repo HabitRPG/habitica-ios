@@ -250,7 +250,9 @@ class UserRepository: BaseRepository<UserLocalRepository> {
             return loginResponse
         }).filter({ response in
             return response != nil
-        })).on(value: { loginResponse in
+        }))
+        .take(until: Signal.merge(call.errorDataSignal.map { _ in () }, call.errorSignal.map { _ in () }))
+        .on(value: { loginResponse in
             self.updateAuth(response: loginResponse)
         })
     }
