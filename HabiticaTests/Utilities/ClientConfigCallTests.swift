@@ -221,3 +221,22 @@ class ClientConfigCallTests: XCTestCase {
         XCTAssertNil(result.response, "the launch screen waits for this value, so offline must not hang")
     }
 }
+
+final class LogoutRuleTests: XCTestCase {
+    private let base = "https://habitica.com/api/v4/"
+
+    func testInvalidCredentialsLogsOut() {
+        XCTAssertTrue(AuthenticatedCall.isLoggedOut(statusCode: 401, json: ["error": "invalid_credentials"], messages: [], urlString: base + "user"))
+        XCTAssertTrue(AuthenticatedCall.isLoggedOut(statusCode: 401, json: [:], messages: ["Missing authentication headers."], urlString: base + "user"))
+        XCTAssertTrue(AuthenticatedCall.isLoggedOut(statusCode: 401, json: ["error": "NotAuthorized"],
+                                                    messages: ["There is no account that uses those credentials."], urlString: base + "tasks/user"))
+    }
+
+    func testExcludedPathsAndOtherErrorsKeepTheSession() {
+        let message = ["There is no account that uses those credentials."]
+        XCTAssertFalse(AuthenticatedCall.isLoggedOut(statusCode: 401, json: [:], messages: message, urlString: base + "group-plans"))
+        XCTAssertFalse(AuthenticatedCall.isLoggedOut(statusCode: 401, json: [:], messages: message, urlString: base + "user/auth/update-password"))
+        XCTAssertFalse(AuthenticatedCall.isLoggedOut(statusCode: 403, json: ["error": "invalid_credentials"], messages: [], urlString: base + "user"))
+        XCTAssertFalse(AuthenticatedCall.isLoggedOut(statusCode: 401, json: ["error": "NotAuthorized"], messages: ["Not a member"], urlString: base + "user"))
+    }
+}

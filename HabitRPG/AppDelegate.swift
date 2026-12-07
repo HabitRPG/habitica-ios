@@ -52,21 +52,6 @@ class HabiticaAppDelegate: UIResponder, MessagingDelegate, UIApplicationDelegate
         setupDatabase()
         configureNotifications()
         setupInvalidCredentialsObserver()
-        
-        NotificationCenter.default.addObserver(
-            forName: Notification.Name("userDidBecomeUnauthorized"),
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self = self else {
-                return
-            }
-            self.userRepository.logoutAccount { [weak self] in
-                self?.showLoginScreen()
-                UserManager.shared.logoutCompleted()
-                self?.contentRepository.retrieveContent(force: true).observeCompleted {}
-            }
-        }
         KeyboardManager.shared.observeKeyboardNotifications()
         
         if let userInfo = launchOptions?[UIApplication.LaunchOptionsKey.remoteNotification] as? [AnyHashable: Any] {

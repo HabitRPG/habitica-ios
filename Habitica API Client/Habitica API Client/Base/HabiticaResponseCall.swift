@@ -16,15 +16,9 @@ extension Notification.Name {
 
 public class HabiticaResponseCall<T: Any, C: Decodable>: AuthenticatedCall {
     
-    public lazy var habiticaResponseSignal: Signal<HabiticaResponse<C>?, Never> = jsonSignal.map({ json in
-        return json as? [String: Any]
-    })
-        // Bodies that aren't a JSON object emit nil instead of nothing, so every response produces a value
-        .map { (jsonData) -> Data? in
-            return jsonData.flatMap { try? JSONSerialization.data(withJSONObject: $0) }
-        }
+    public lazy var habiticaResponseSignal: Signal<HabiticaResponse<C>?, Never> = dataSignal.skipNil()
         .map({ [parse = type(of: self).parse, urlString = self.urlString] data in
-            guard let response = data.flatMap(parse) else {
+            guard let response = parse(data) else {
                 HabiticaServerConfig.setEtag(nil, for: urlString)
                 UserDefaults.standard.removeObject(forKey: "etag\(urlString)")
                 return nil
@@ -46,15 +40,7 @@ public class HabiticaResponseCall<T: Any, C: Decodable>: AuthenticatedCall {
     static func parse(_ data: Data) -> HabiticaResponse<C>? {
         let decoder = JSONDecoder()
         decoder.setHabiticaDateDecodingStrategy()
-        do {
-            return try decoder.decode(HabiticaResponse<C>.self, from: data)
-        } catch {
-            if let handler  = self.errorHandler,
-               let netError = error as? NetworkError {
-                handler.handle(error: netError, messages: [])
-            }
-        }
-        return nil
+        return try? decoder.decode(HabiticaResponse<C>.self, from: data)
     }
     
     override func setupErrorHandler() {
@@ -73,27 +59,8 @@ public class HabiticaResponseCall<T: Any, C: Decodable>: AuthenticatedCall {
         )
         
         handler?.observe(signal: serverErrorSignal.combineLatest(with: errorJsonSignal)
-            .map({ (error, jsonAny) -> (NetworkError, [String]) in
-                let json = jsonAny
+            .map({ [urlString = self.urlString] (error, json) -> (NetworkError, [String]) in
                 var errors = [String]()
-                let errorCode = error.code
-                
-                // check for invalid_credentials error
-                if error.code == 401 {
-                    if let errorField = json["error"] as? String {
-                        if errorField.lowercased() == "invalid_credentials" {
-                            let excludedPaths = ["/user/auth/update-password", "group-plans"]
-                            let shouldLogout = !excludedPaths.contains(where: { self.urlString.contains($0) })
-                            
-                            if shouldLogout {
-                                // Add invalid_credentials to the errors array so NetworkErrorHandler can suppress it
-                                errors.append("invalid_credentials")
-                                NotificationCenter.default.post(name: .invalidCredentials, object: nil)
-                            }
-                        }
-                    }
-                }
-                
                 if let jsonErrors = json["errors"] as? [[String: Any]] {
                     for jsonError in jsonErrors {
                         if let errorMessage = jsonError["message"] as? String {
@@ -104,7 +71,27 @@ public class HabiticaResponseCall<T: Any, C: Decodable>: AuthenticatedCall {
                 if let message = json["message"] as? String {
                     errors.append(message)
                 }
-                return (NetworkError(message: error.localizedDescription, url: (error.userInfo["url"] as? String) ?? "", code: errorCode), errors)
+
+                if AuthenticatedCall.isLoggedOut(statusCode: error.code, json: json, messages: errors, urlString: urlString) {
+                    // Add invalid_credentials to the errors array so NetworkErrorHandler can suppress it
+                    errors.append("invalid_credentials")
+                    NotificationCenter.default.post(name: .invalidCredentials, object: nil)
+                }
+                return (NetworkError(message: error.localizedDescription, url: (error.userInfo["url"] as? String) ?? "", code: error.code), errors)
             }))
+    }
+}
+
+extension AuthenticatedCall {
+    public static func isLoggedOut(statusCode: Int, json: [String: Any], messages: [String], urlString: String) -> Bool {
+        // On these endpoints a 401 means a wrong password or no access, not a dead session
+        let excludedPaths = ["/user/auth/update-password", "group-plans"]
+        guard statusCode == 401, !excludedPaths.contains(where: { urlString.contains($0) }) else {
+            return false
+        }
+        let text = ([json["error"] as? String ?? ""] + messages).joined(separator: "\n").lowercased()
+        let reasons = ["invalid_credentials", "invalidcredentials", "missingauthheaders",
+                       "missing authentication headers", "there is no account that uses those credentials"]
+        return reasons.contains(where: { text.contains($0) })
     }
 }

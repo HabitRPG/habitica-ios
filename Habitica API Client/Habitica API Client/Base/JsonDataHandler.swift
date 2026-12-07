@@ -17,17 +17,4 @@ public class JsonDataHandler {
             return nil
         }
     }
-    
-    public static func deserialize(_ json: Any?) -> Data? {
-        if let jsonObject = json {
-            do {
-                let data = try JSONSerialization.data(withJSONObject: jsonObject, options: .prettyPrinted)
-                return data
-            } catch {
-                return nil
-            }
-        } else {
-            return nil
-        }
-    }
 }

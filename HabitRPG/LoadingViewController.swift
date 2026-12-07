@@ -61,7 +61,7 @@ class LoadingViewController: UIHostingController<LoadingPage> {
         if AuthenticationManager.shared.hasAuthentication() {
             userRepository = UserRepository()
             let hasUserData = userRepository?.hasUserData() ?? false
-            userRepository?.retrieveUser()
+            userRepository?.retrieveUser(forced: !hasUserData)
                 .on(value: { user in
                     let defaults = UserDefaults.standard
                     defaults.set(user?.loginIncentives ?? 0, forKey: "loginIncentives")

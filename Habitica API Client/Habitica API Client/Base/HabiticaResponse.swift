@@ -30,7 +30,11 @@ public class HabiticaResponse<T: Decodable>: Decodable {
     required public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         success = (try? values.decode(Bool.self, forKey: .success)) ?? true
-        data = try? values.decode(T.self, forKey: .data)
+        do {
+            data = try values.decodeIfPresent(T.self, forKey: .data)
+        } catch {
+            logger.record(error: error)
+        }
         error = try? values.decode(String.self, forKey: .error)
         message = try? values.decode(String.self, forKey: .message)
         userV = (try? values.decode(Int.self, forKey: .userV)) ?? 0
