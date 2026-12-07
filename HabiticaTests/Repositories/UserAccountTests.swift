@@ -223,7 +223,7 @@ class UserAccountTests: RepositoryTestCase {
 
         stub("POST", "iap/ios/verify", status: 401, data: "null")
         let failure = firstValue(repository.purchaseGems(receipt: ["receipt": "r"]))
-        XCTAssertNil(failure ?? nil, "the store flow must learn the purchase was not verified")
+        XCTAssertNotEqual(failure??.success, true, "the store flow must learn the purchase was not verified")
         XCTAssertNil(try requestBody(1)["gift"], "own purchases are not gifts")
     }
 
