@@ -40,25 +40,6 @@ class HabiticaNetworkErrorHandler: NetworkErrorHandler {
     ]
     
     public func handle(error: NetworkError, messages: [String]) {
-        if error.code == 401,
-           !error.url.contains("/user/auth/update-password") {
-            let combined = messages.joined(separator: "\n")
-            let trimmed = combined.trimmingCharacters(in: .whitespacesAndNewlines)
-            let lower = trimmed.lowercased()
-            
-            let shouldLogout =
-            trimmed.caseInsensitiveCompare("missingAuthHeaders") == .orderedSame
-            || lower.contains("invalidcredentials")
-            || lower.contains("missing authentication headers")
-            || lower.contains("there is no account that uses those credentials")
-            
-            if shouldLogout {
-                NotificationCenter.default
-                    .post(name: .init("userDidBecomeUnauthorized"), object: nil)
-                return
-            }
-        }
-        
         if let errorMessage = errorMessageForCode(code: error.code) {
             notify(message: errorMessage.message, code: error.code, url: error.url)
         } else if !messages.isEmpty {

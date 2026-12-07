@@ -24,9 +24,7 @@ public class AuthenticatedCall: JsonNetworkCall {
     fileprivate static let stagingKey = ""
     
     public lazy var errorJsonSignal: Signal<[String: Any], Never> = self.errorDataSignal
-        .map(JsonDataHandler.serialize).map({ json in
-            return json as? [String: Any]
-        }).skipNil()
+        .map { (JsonDataHandler.serialize($0) as? [String: Any]) ?? [:] }
     
     public static var errorHandler: NetworkErrorHandler?
     public static var defaultConfiguration = HabiticaServerConfig.current
