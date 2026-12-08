@@ -390,7 +390,7 @@ struct QuestInviteNotificationView: View {
                             Text(L10n.collect)
                             Spacer()
                             HStack(spacing: 2) {
-                                ForEach(collect, id: \.key) { item in
+                                ForEach(realm: collect, id: \.key) { item in
                                     KFImage(ImageManager.buildImageUrl(name: "quest_\(quest.key ?? "")_\(item.key ?? "")"))
                                         .resizable()
                                         .interpolation(.none)
@@ -538,7 +538,7 @@ struct NotificationsPage: View {
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         if viewModel.notifications.first?.isValid == true {
-                            ForEach(viewModel.notifications, id: \.id) { notification in
+                            ForEach(realm: viewModel.notifications, id: \.id) { notification in
                                 if notification.isValid {
                                     renderNotification(notification: notification)
                                         .foregroundStyle(Color(ThemeService.shared.theme.primaryTextColor))

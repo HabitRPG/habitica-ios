@@ -99,10 +99,14 @@ class TaskTableViewDataSource: BaseReactiveTableViewDataSource<TaskProtocol>, Ta
             guard !UserManager.shared.isLoggingOut else {
                 return
             }
+            let wasShowingAdventureGuide = self?.showingAdventureGuide
             self?.showingAdventureGuide = !(user.achievements?.hasCompletedOnboarding ?? true)
             if self?.showingAdventureGuide == true {
                 self?.adventureGuideCompletedCount = user.achievements?.onboardingAchievements.filter({ $0.value }).count ?? 0
                 self?.adventureGuideTotalCount = 5
+                self?.tableView?.reloadData()
+            } else if wasShowingAdventureGuide == true {
+                // The guide row went away; the table must learn about the changed row count
                 self?.tableView?.reloadData()
             }
         }).start())
@@ -288,8 +292,18 @@ class TaskTableViewDataSource: BaseReactiveTableViewDataSource<TaskProtocol>, Ta
     }
     
     internal func expandSelectedCell(indexPath: IndexPath) {
+        guard let tableView = tableView else {
+            return
+        }
+        // Data can change without the table being told (e.g. while userDrivenDataUpdate suppresses reloads).
+        // beginUpdates/endUpdates on a stale row count throws, so resync first.
+        if tableView.numberOfSections != numberOfSections(in: tableView)
+            || (0..<tableView.numberOfSections).contains(where: { tableView.numberOfRows(inSection: $0) != self.tableView(tableView, numberOfRowsInSection: $0) }) {
+            tableView.reloadData()
+            return
+        }
         var expandedPath = expandedIndexPath
-        if tableView?.numberOfRows(inSection: 0) ?? 0 < (expandedPath?.item ?? 0) {
+        if tableView.numberOfRows(inSection: 0) < (expandedPath?.item ?? 0) {
             expandedPath = nil
         }
         if item(at: indexPath) == nil || (expandedPath != nil && item(at: expandedPath) == nil) {
@@ -300,21 +314,21 @@ class TaskTableViewDataSource: BaseReactiveTableViewDataSource<TaskProtocol>, Ta
             if expandedPath?.item == expandedIndexPath?.item {
                 expandedIndexPath = nil
             }
-            tableView?.beginUpdates()
-            let cell = tableView?.cellForRow(at: indexPath) as? CheckedTableViewCell
+            tableView.beginUpdates()
+            let cell = tableView.cellForRow(at: indexPath) as? CheckedTableViewCell
             cell?.isExpanded = self.expandedIndexPath != nil
             cell?.handleChecklist(animate: true)
-            tableView?.endUpdates()
+            tableView.endUpdates()
         } else {
             if let path = expandedPath {
-                tableView?.beginUpdates()
-                let newCell = tableView?.cellForRow(at: indexPath) as? CheckedTableViewCell
+                tableView.beginUpdates()
+                let newCell = tableView.cellForRow(at: indexPath) as? CheckedTableViewCell
                 newCell?.isExpanded = true
                 newCell?.handleChecklist(animate: true)
-                let oldCell = tableView?.cellForRow(at: path) as? CheckedTableViewCell
+                let oldCell = tableView.cellForRow(at: path) as? CheckedTableViewCell
                 oldCell?.isExpanded = false
                 oldCell?.handleChecklist(animate: true)
-                tableView?.endUpdates()
+                tableView.endUpdates()
             }
         }
     }

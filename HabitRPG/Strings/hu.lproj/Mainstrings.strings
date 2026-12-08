@@ -566,7 +566,7 @@
 "armoire.equipment" = "Egy ritka felszerelést találtál a Komódban!";
 "armoire.food" = "Kotorászol a Komódban, és egy eleséget találsz. Hát ez meg mit keres itt?";
 "armoire.enchanted_armoire_drop_rates" = "Megbűvölt komód tárgy esélyek";
-"armoire.rate_equipment_description" = "Havonta új felszerelések kerülnek bele. Ha már az összes felszerelést megszerezted, akkor 50-50% eséllyel eleséget vagy tapasztalati pontot kapsz.";
+"armoire.rate_equipment_description" = "Havonta új felszerelések kerülnek bele. Ha már az összes felszerelést megszerezted, akkor 50-50%% eséllyel eleséget vagy tapasztalati pontot kapsz.";
 "armoire.experience" = "Birkózol egy kicsit a Komóddal, és tapasztalatot szerzel. Ezt kapd ki!";
 "monthly_backgrounds" = "Havi hátterek";
 "is_open" = "Megnyitás";
@@ -1158,7 +1158,7 @@
 "you_got_achievement" = "Szereztél egy teljesítményt!";
 "promo_info_instructions_title" = "Hogyan működik";
 "gift_one_get_one_data.purchase_banner_title" = "Ajándékozz egy előfizetést és kapj egyet ingyen eddig: %@";
-"next_switch_in_x" = "Következő váltás: %s";
+"next_switch_in_x" = "Következő váltás: %@";
 "change_password_helper" = "A jelszónak legalább 8 karakter hosszúnak kell lennie. A jelszó megváltoztatása kiléptet minden más eszközről és harmadik féltől származó alkalmazásból, amit használsz.";
 "api_token_reset_desc" = "A jelszavad megváltoztatásával visszaállíthatod. A visszaállítás után újra be kell jelentkezned minden olyan eszközön, ahol használod a Habiticát, és újra meg kell adnod az API tokent azokhoz a külső eszközökhöz, amiket használsz.";
 "api_token_title" = "API token";

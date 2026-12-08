@@ -935,7 +935,7 @@
 "class_system_disabled" = "Class系统已禁用。";
 "could_not_gift_gems" = "无法赠送宝石。请稍后再试。";
 "gift_one_get_one_data.purchase_banner_title" = "赠一得一活动持续至%@";
-"gift_one_get_one_data.info_limitations" = "本次限时促销活动将从%@ (%@ UTC)开始并于%@ (%@ UTC)结束。本促销仅适用于你向另一位用户赠送订阅。如果你或你的礼物接收人已经拥有了一份订阅，那么赠送的订阅将被留存，并在当前订阅取消后生效。";
+"gift_one_get_one_data.info_limitations" = "本次限时促销活动将从%@开始并于%@结束。本促销仅适用于你向另一位用户赠送订阅。如果你或你的礼物接收人已经拥有了一份订阅，那么赠送的订阅将被留存，并在当前订阅取消后生效。";
 "gift_one_get_one_data.info_instructions" = "点击“赠送订阅”按钮，输入你想要赠送的账号的用户名。然后选择要赠送的订阅长度并付款。你的账号将自动获得与你刚刚赠送的订阅相同的订阅。";
 "gift_one_get_one_data.infoPrompt" = "在这个赠予的季节，为他人赠送订阅，自己也能免费获得同等订阅！";
 "suggest_pet_hatch_again_missing_both" = "你需要一枚%@和一瓶%@药水来再次孵化此宠物";

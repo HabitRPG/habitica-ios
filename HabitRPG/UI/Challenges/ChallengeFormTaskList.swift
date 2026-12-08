@@ -401,7 +401,7 @@ struct ChallengeFormTaskList<Title: View>: View {
             }
             .padding(.horizontal, 8)
             if tasks.first?.isValid == true {
-                ForEach(tasks, id: \.id) { task in
+                ForEach(realm: tasks, id: \.id) { task in
                     TaskListItem(task: ChallengeTaskSnapshot(task))
                         .onTapGesture {
                             if let action = viewModel.presentTaskForm {

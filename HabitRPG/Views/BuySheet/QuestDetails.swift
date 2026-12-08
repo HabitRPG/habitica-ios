@@ -123,7 +123,7 @@ struct QuestDetails: View {
                 if let gold = quest.drop?.gold {
                     QuestReward(icon: Image(uiImage: HabiticaIcons.imageOfGoldReward), label: Text(L10n.Quests.rewardGold(gold)))
                 }
-                ForEach(quest.drop?.items ?? [], id: \.key) { drop in
+                ForEach(realm: quest.drop?.items ?? [], id: \.key) { drop in
                     QuestReward(icon: PixelArtView(name: drop.imageName), label: Text(drop.text ?? ""))
                 }
             }

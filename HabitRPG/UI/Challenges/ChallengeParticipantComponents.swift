@@ -181,7 +181,7 @@ struct ChallengeParticipantSearch: View {
                 .clipShape(RoundedRectangle(cornerRadius: ChallengeTheme.containerRadius, style: .continuous))
             if !members.isEmpty {
                 VStack(spacing: 0) {
-                    ForEach(members, id: \.id) { member in
+                    ForEach(realm: members, id: \.id) { member in
                         ChallengeParticipantRow(member: member) { onSelect(member) }
                     }
                 }
@@ -411,7 +411,7 @@ struct ChallengeParticipantTaskList: View {
                 .padding(.top, 22)
                 .padding(.bottom, 10)
             VStack(spacing: 9) {
-                ForEach(items, id: \.id) { task in
+                ForEach(realm: items, id: \.id) { task in
                     ChallengePlayerTaskRow(task: task)
                 }
             }

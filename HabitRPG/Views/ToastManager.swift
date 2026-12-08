@@ -73,12 +73,13 @@ class ToastManager: NSObject {
             window.addSubview(contentView)
             let bottomOffset = KeyboardManager.height > 0 ? KeyboardManager.height - 44 : 0
             contentView.translatesAutoresizingMaskIntoConstraints = false
-            window.addConstraints(NSLayoutConstraint.constraints(withVisualFormat: "V:|-0-[view]-\(bottomOffset)-|",
-                                                                              options: NSLayoutConstraint.FormatOptions(rawValue: 0),
-                                                                              metrics: nil, views: ["view": contentView]))
-            window.addConstraints(NSLayoutConstraint.constraints(withVisualFormat: "H:|-0-[view]-0-|",
-                                                                              options: NSLayoutConstraint.FormatOptions(rawValue: 0),
-                                                                              metrics: nil, views: ["view": contentView]))
+            // Anchors, not a visual format string: a negative offset (keyboard shorter than 44pt) made the VFL parser throw
+            NSLayoutConstraint.activate([
+                contentView.topAnchor.constraint(equalTo: window.topAnchor),
+                contentView.bottomAnchor.constraint(equalTo: window.bottomAnchor, constant: -bottomOffset),
+                contentView.leadingAnchor.constraint(equalTo: window.leadingAnchor),
+                contentView.trailingAnchor.constraint(equalTo: window.trailingAnchor)
+            ])
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: {
                 withAnimation {
                     contentView.rootView.options.isVisible = true

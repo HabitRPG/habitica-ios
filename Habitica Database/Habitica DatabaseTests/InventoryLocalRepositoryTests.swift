@@ -537,6 +537,14 @@ final class InventoryLocalRepositoryTests: XCTestCase {
         XCTAssertNotNil(realm.object(ofType: RealmInAppReward.self, forPrimaryKey: userID + "armoire"))
     }
 
+    func testUpdatePinnedItemsCollidingKeysDoNotThrow() {
+        // both paths end in "Wolf", so both map to the same primary key
+        let response = FakePinResponse(pinnedItems: [FakePinItem(type: "eggs", path: "eggs.Wolf"), FakePinItem(type: "hatchingPotions", path: "hatchingPotions.Wolf")])
+        repository.updatePinnedItems(userID: userID, pinResponse: response)
+        realm.refresh()
+        XCTAssertEqual(realm.objects(RealmInAppReward.self).count, 1)
+    }
+
     func testUpdatePinnedItemsEmptyResponseRemovesAllOfUser() {
         add([pin("gear.flat.a"), pin("gear.flat.b"), pin("gear.flat.c", userID: otherUserID)])
         repository.updatePinnedItems(userID: userID, pinResponse: FakePinResponse())

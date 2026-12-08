@@ -512,7 +512,7 @@ struct ProfilePage: View {
                         .scaledFont(size: 22, weight: .bold)
                         .padding(.top, 28)
                     LazyVGrid(columns: [.init(.adaptive(minimum: 114, maximum: 180), spacing: 12)], spacing: 12) {
-                        ForEach(viewModel.achievements, id: \.key) { achievement in
+                        ForEach(realm: viewModel.achievements, id: \.key) { achievement in
                             AchievementIconView(achievement: achievement)
                                 .frame(height: 94)
                                 .frame(maxWidth: .infinity)
@@ -536,7 +536,7 @@ struct ProfilePage: View {
                             .profileContainer()
                     } else {
                         VStack(spacing: 8) {
-                            ForEach(member.achievements?.quests.sorted(by: { $0.index < $1.index }) ?? [], id: \.index) { questAchievement in
+                            ForEach(realm: member.achievements?.quests.sorted(by: { $0.index < $1.index }) ?? [], id: \.index) { questAchievement in
                                 HStack(spacing: 15) {
                                     Text("\(questAchievement.optionalCount)")
                                         .scaledFont(size: 15, weight: .semibold)
@@ -565,7 +565,7 @@ struct ProfilePage: View {
                             .profileContainer()
                     } else {
                         VStack(spacing: 8) {
-                            ForEach(challenges.sorted(by: { $0.index < $1.index }), id: \.index) { challenge in
+                            ForEach(realm: challenges.sorted(by: { $0.index < $1.index }), id: \.index) { challenge in
                                 HStack(spacing: 15) {
                                     AchievementIconView(achievement: challenge)
                                     Text(challenge.title ?? "")

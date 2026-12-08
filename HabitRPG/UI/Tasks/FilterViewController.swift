@@ -320,7 +320,7 @@ struct TaskFilterPage: View {
             }.padding(.horizontal, 16)
             List {
                 Section(content: {
-                    ForEach((viewModel.isEditing ? viewModel.editedTags : viewModel.tags), id: \.id) { tag in
+                    ForEach(realm: viewModel.isEditing ? viewModel.editedTags : viewModel.tags, id: \.id) { tag in
                         let isSelected = viewModel.isSelected(tag: tag)
                         HStack(spacing: 18) {
                             if viewModel.isEditing {

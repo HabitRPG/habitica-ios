@@ -96,7 +96,7 @@
 "tasks.form.medium" = "Orta";
 "tasks.form.hard" = "Zor";
 "tasks.form.accessibility.task_difficulty" = "Zorluk %@";
-"tasks.form.accessibility.set_task_difficulty" = "Zorluğu @% düzeyine değiştir";
+"tasks.form.accessibility.set_task_difficulty" = "Zorluğu %@ düzeyine değiştir";
 "tasks.form.accessibility.enable" = "%@ etkinleştir";
 "tasks.form.accessibility.disable" = "%@ kapat";
 "tasks.form.accessibility.set_attribute" = "Özelliği %@ olarak değiştir";
@@ -304,7 +304,7 @@
 "classes.mage" = "Büyücü";
 "classes.warrior" = "Savaşçı";
 "loading" = "Yükleniyor";
-"x_gems_for_y" = "%s için %d Mücevher";
+"x_gems_for_y" = "%2$s için %1$d Mücevher";
 "more_gem_packs" = "Daha çok Mücevher paketi";
 "task_status" = "Görev İstatistikleri";
 "task_health" = "Görev Sağlığı";

@@ -506,7 +506,7 @@ struct PartyChallengeList: View {
                     .frame(maxWidth: .infinity)
                     .padding(16)
             }
-            ForEach(challenges.filter { ($0 as? BaseModelProtocol)?.isValid != false }, id: \.id) { challenge in
+            ForEach(realm: challenges, id: \.id) { challenge in
                 Button {
                     onTap(challenge)
                 } label: {

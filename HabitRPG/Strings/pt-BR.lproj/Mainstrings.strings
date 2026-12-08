@@ -1168,7 +1168,7 @@
 "unsubscribe_google" = "Não quer mais assinar? Devido ao seu método de pagamento, você precisará cancelar a assinatura pela Google Play Store. Qualquer período restante de crédito de assinatura será adicionado à sua data de término após o cancelamento.";
 "open_google_play" = "Abrir Google Play Store";
 "event_backgrounds" = "Cenários de Evento";
-"armoire.rate_equipment_description" = "Novas peças de Equipamento são adicionadas a cada mês. Se você tiver todas as peças do equipamento, você ganhará Comida ou Experiência, com 50% de chances para cada.";
+"armoire.rate_equipment_description" = "Novas peças de Equipamento são adicionadas a cada mês. Se você tiver todas as peças do equipamento, você ganhará Comida ou Experiência, com 50%% de chances para cada.";
 "armoire.rate_food_description" = "Você receberá um dos dez tipos de Comida. Durante eventos especiais, comidas normais mudarão para seus equivalentes de bolo ou doce.";
 "sale_ends_in" = "A liquidação termina em %@";
 "ban_user" = "Banir Usuário";
@@ -1345,7 +1345,7 @@
 "subscription.subscribers_receive" = "Os assinantes recebem uma Ampulheta Mística, um Conjunto de Equipamentos Misteriosos e Gemas reabastecidas no Mercado nos primeiros dois dias do mês";
 "gift_one_get_one_description_date" = "Presenteie uma assinatura e ganhe uma assinatura grátis até %@";
 "subscription.gifted" = "Presenteado";
-"class_change_confirm" = "Trocar a classe para %S por 3 gemas?";
+"class_change_confirm" = "Trocar a classe para %s por 3 gemas?";
 "class_change_success_title" = "Você é um %@!";
 "settings.daily_reminder_permission_needed" = "Por favor, ative as notificações nas Configurações para receber lembretes diários";
 "your_privacy_preferences" = "Suas Preferências de Privacidade";
