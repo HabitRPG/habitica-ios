@@ -10,6 +10,7 @@ import XCTest
 @testable import Habitica
 import Habitica_Models
 import Nimble
+import SwiftUI
 
 
 class TaskDetailLineViewTests: XCTestCase {
@@ -198,4 +199,18 @@ class MockReminder: ReminderProtocol {
     var startDate: Date?
     var time: Date?
     var task: TaskProtocol?
+}
+
+class RealmForEachTests: XCTestCase {
+    func testDropsInvalidatedObjectsAndSnapshotsIDs() {
+        let valid = TestTask()
+        valid.id = "a"
+        let deleted = TestTask()
+        deleted.id = "b"
+        deleted.isValid = false
+        let forEach = ForEach(realm: [valid, deleted] as [TaskProtocol], id: \.id) { _ in EmptyView() }
+        XCTAssertEqual(forEach.data.map(\.id), ["a"])
+        valid.id = "changed"
+        XCTAssertEqual(forEach.data.map(\.id), ["a"])
+    }
 }

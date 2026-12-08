@@ -802,7 +802,7 @@
 "transfer" = "Transferir";
 "transfer_ownership" = "Transferir liderazgo";
 "party.remove_member_title" = "¿Estás seguro de querer remover a %@ del Equipo?";
-"party.transfer_ownership_title" = "¿Transferir el liderazgo a %@?";
+"party.transfer_ownership_title" = "¿Transferir el liderazgo?";
 "party.leave_party_description" = "Abandonar tu Equipo no te eliminará de Desafíos de Equipo de los cuales estés participando.";
 "party.leave_party_title" = "¿Estás seguro de que quieres abandonar el Equipo?";
 "stable.wacky_mounts" = "Monturas chifladas";
@@ -1006,7 +1006,7 @@
 "health_description" = "Esto representa la vida de tu personaje. Olvidarte una tarea diaria o cometer un hábito negativo **reduce tus puntos de vida **reduce tu PS**.\n\n**Recupera PS** subiendo de nivel, usando pociones de salud o usando una habilidad de curación.\n\nSi tu **PS llega a 0** perderás un nivel, todo el oro y una pieza de tu equipamiento. El equipamiento perdido puede volver a ser comprado.";
 "more_help_description" = "¡Envíanos un informe y nos pondremos en contacto contigo!";
 "x_items_found" = "%d artículos pendientes";
-"suggest_pet_hatch_missing_both" = "Necesitas un %d y una poción de %@ para eclosionar esta mascota";
+"suggest_pet_hatch_missing_both" = "Necesitas un %@ y una poción de %@ para eclosionar esta mascota";
 "spooky_promo.info_prompt" = "¡La venta de gemas ha vuelto para eclipsar el final de la Gala de Otoño de este año! Esta es la última oportunidad de obtener más gemas que de costumbre, ¡así que aprovéchalo mientras puedas!";
 "survey.title" = "Cuestionario de jugador de Habitica";
 "fall_promo.info_prompt" = "¡La Gala de Otoño está en pleno apogeo, así que pensamos que era el momento perfecto para presentar nuestra primera venta de gemas! Ahora obtendrás más gemas que nunca con cada compra.";

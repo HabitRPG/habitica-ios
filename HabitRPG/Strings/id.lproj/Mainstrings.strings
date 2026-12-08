@@ -503,7 +503,7 @@
 "levelup_share" = "Aku mencapai level %ld di Habitica dengan memperbaiki kebiasaanku di kehidupan nyata!";
 "quest_completed_title" = "Misi Selesai!";
 "copied_to_clipboard" = "Disalin ke Clipboard";
-"copied_x_to_clipboard" = "%s disalin ke Clipboard";
+"copied_x_to_clipboard" = "%@ disalin ke Clipboard";
 "open" = "Buka";
 "is_open" = "Buka";
 "open_mystery_item" = "Kamu membuka Kotak Misteri dan menemukan…";

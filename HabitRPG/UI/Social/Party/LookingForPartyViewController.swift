@@ -236,7 +236,7 @@ struct LookingForPartyView: View {
                     } else {
                         let members = viewModel.members
                         if members.first?.isValid == true {
-                            ForEach(members, id: \.id) { member in
+                            ForEach(realm: members, id: \.id) { member in
                                 if let id = member.id {
                                     PartyInviteView(member: member, inviteButtonState: viewModel.inviteStates[id] ?? .content, isInvited: viewModel.invitedMembers.contains(id)) {
                                         if viewModel.invitedMembers.contains(id) {

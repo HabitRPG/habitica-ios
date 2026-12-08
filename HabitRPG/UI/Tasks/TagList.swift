@@ -16,7 +16,7 @@ struct TagList: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(allTags, id: \.id) { tag in
+            ForEach(realm: allTags, id: \.id) { tag in
                 let isSelected = selectedTags.contains { selectedTag in
                     return selectedTag.id == tag.id
                 }

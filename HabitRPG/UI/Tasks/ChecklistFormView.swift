@@ -186,7 +186,7 @@ struct TaskFormChecklistView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.Tasks.Form.checklist.localizedCapitalized).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(themeService.theme.quadTextColor)).padding(.leading, 14)
             LazyVStack(spacing: TaskFormChecklistView.rowSpacing) {
-                ForEach(Array(visibleItems.enumerated()), id: \.element.id) { slot, item in
+                ForEach(realm: Array(visibleItems.enumerated()), id: \.element.id) { slot, item in
                     TaskFormChecklistItemView(item: item, onDelete: {
                         withAnimation {
                             if let index = items.firstIndex(where: { $0.id == item.id }) {

@@ -268,7 +268,7 @@ struct AchievementGrid: View {
                         .padding(.top, 30)
                         .padding(.leading, 16)
                         .padding(.trailing, 9)) {
-                        ForEach(section.items, id: \.key) { achievement in
+                        ForEach(realm: section.items, id: \.key) { achievement in
                             AchievementGridItem(achievement: achievement, questDetails: quests[achievement.key ?? ""])
                                 .onTapGesture {
                                     if let action = viewModel.onShowAchievementDetail {

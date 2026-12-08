@@ -1336,7 +1336,7 @@
 "login.terms_text" = "あなたは18歳以上であり、Habiticaの**[利用規則](https://habitica.com/static/terms)**および**[プライバシーポリシー](https://habitica.com/static/privacy)**に同意することを確認します。";
 "gift_one_get_one_description_date" = "%@までに、有料プランをプレゼントして同じプランを無料でゲットしよう";
 "quest_items_found" = "%d個のクエストアイテムを発見しました";
-"next_switch_in_x" = "あと%sで切り換え";
+"next_switch_in_x" = "あと%@で切り換え";
 "resubscribe_to_pick_up" = "有料プランに再登録して、中断したところから続けましょう！";
 "api_token_title" = "APIトークン";
 "accept_all" = "すべて受け入れる";

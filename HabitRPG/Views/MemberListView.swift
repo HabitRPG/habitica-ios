@@ -101,12 +101,12 @@ struct MemberList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if members.first?.isValid == true {
-                ForEach(members, id: \.id) { member in
+                ForEach(realm: members, id: \.id) { member in
                     MemberListItem(member: member, onTap: onTap, onMoreTap: onMoreTap, isCurrentUser: member.id == socialRepository.currentUserId)
                 }
             }
             if invites.first?.isValid == true {
-                ForEach(invites, id: \.id) { invite in
+                ForEach(realm: invites, id: \.id) { invite in
                     if let id = invite.id {
                         PartyInviteView(member: invite, inviteButtonState: inviteStates[id] ?? .content, isInvited: inviteStates[id] != .success, onInvite: {
                             inviteStates[id] = .loading

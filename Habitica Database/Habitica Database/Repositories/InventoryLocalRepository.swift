@@ -202,7 +202,8 @@ public class InventoryLocalRepository: ContentLocalRepository {
                 reward.combinedKey = (reward.userID ?? "") + (reward.key ?? "")
                 reward.path = newItem.path
                 reward.pinType = newItem.type
-                realm.add(reward)
+                // combinedKey (userID + last path part) is the primary key and can collide, e.g. "gear.flat.x" and "eggs.x"
+                realm.add(reward, update: .modified)
             }
         }
     }

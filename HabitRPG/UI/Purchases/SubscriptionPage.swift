@@ -334,7 +334,9 @@ struct SubscriptionPage: View {
     var textColor: Color = .white
     
     var body: some View {
-        let subscriptionPlan = viewModel.subscriptionPlan
+        // The plan is a Realm object that sync can replace; never hand an invalidated one to subviews or lazy closures
+        let subscriptionPlan = viewModel.subscriptionPlan?.isValid == true ? viewModel.subscriptionPlan : nil
+        let gemCapTotal = viewModel.gemCapTotal
             VStack(spacing: 0) {
                 if let endDate = viewModel.activePromo?.endDate, viewModel.activePromo?.identifier == "g1g1" {
                     G1G1Banner(endDate: endDate)
@@ -379,11 +381,11 @@ struct SubscriptionPage: View {
                     }
                     SubscriptionSeparator()
                         .padding(.horizontal, 24)
-                    if subscriptionPlan?.isValid == true && (subscriptionPlan?.consecutive?.gemCapExtra ?? 0) > 0 {
+                    if (subscriptionPlan?.consecutive?.gemCapExtra ?? 0) > 0 {
                         VStack(spacing: 1) {
                             HStack(spacing: 10) {
                                 Image(Asset.gemcapLeft.name)
-                                Text(L10n.xxGemCap(viewModel.gemCapTotal, 50))
+                                Text(L10n.xxGemCap(gemCapTotal, 50))
                                     .font(.system(size: 20, weight: .bold))
                                 Image(Asset.gemcapRight.name)
                             }
@@ -400,7 +402,7 @@ struct SubscriptionPage: View {
                                         .foregroundStyle(.green100)
                                         .fill()
                                         .cornerRadius(UIConstants.mediumCornerRadius)
-                                        .frame(width: reader.size.width * (CGFloat(subscriptionPlan?.gemCapTotal ?? 0) / 50.0), height: 8)
+                                        .frame(width: reader.size.width * (CGFloat(gemCapTotal) / 50.0), height: 8)
                                 }
                             }
                             .frame(height: 8)

@@ -225,7 +225,7 @@ struct RYATaskView: View {
             }
             .padding(.trailing, 8)
             if !task.checklist.isEmpty {
-                ForEach(task.checklist, id: \.id) { checklistItem in
+                ForEach(realm: task.checklist, id: \.id) { checklistItem in
                     ChecklistItemView(checklistItem: checklistItem, isChecked: viewModel.isChecked(checklistItem: checklistItem), viewModel: viewModel)
                 }
             }
@@ -276,7 +276,7 @@ struct RYABottomSheet: View, Dismissable {
                 let tasks = viewModel.tasks
                 if tasks.first?.isValid == true {
                     VStack(spacing: 8) {
-                        ForEach(tasks, id: \.id) { task in
+                        ForEach(realm: tasks, id: \.id) { task in
                             RYATaskView(task: task, isChecked: viewModel.isChecked(task: task), viewModel: viewModel)
                         }
                     }.fixedSize(horizontal: false, vertical: true)

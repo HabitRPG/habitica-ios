@@ -1154,7 +1154,7 @@
 "faint.subbed_button_prompt" = "Una seconda possibilità: resisti con 1 PS!";
 "armoire.rate_experience_title" = "20% Punti Esperienza";
 "shops.own_all_items" = "Possiedi tutti questi oggetti";
-"checkin_prize_set_description" = "Hai guadagnato un set di % per esserti impegnato a migliorare la tua vita";
+"checkin_prize_set_description" = "Hai guadagnato un set di %s per esserti impegnato a migliorare la tua vita";
 "subscription.gifted" = "Ricevuto";
 "subscription.payment_method" = "Metodo di Pagamento";
 "subscription.months_subscribed" = "Mesi di Abbonamento";
@@ -1303,7 +1303,7 @@
 "challenge_category.academics" = "Accademici";
 "challenge_category.creativity" = "Creatività";
 "challenge_category.advocacy_causes" = "Difesa + Cause";
-"class_change_success_title" = "Ora sei un %s!";
+"class_change_success_title" = "Ora sei un %@!";
 "stats" = "Attributi";
 "you_raised_pet" = "Hai trasformato il tuo %@ Animale Domestico in un animale cavalcabile!";
 "not_participating" = "Non sto partecipando";
@@ -1377,7 +1377,7 @@
 "class_system_unlocked" = "Sistema delle Classi sbloccato";
 "class_system_unlocked_description" = "Scegli una classe che corrisponda al tuo stile di gioco e sblocca speciali abilità ed armature che ti aiuteranno nel tuo percorso";
 "quest_items_found" = "Hai trovato %d oggetti della missione";
-"one_quest_item_found" = "Hai trovato %d oggetto della missione";
+"one_quest_item_found" = "Hai trovato 1 oggetto della missione";
 "view_stats" = "Visualizza Attributi";
 "find_stats_menu" = "Puoi visualizzare i tuoi attributi quando vuoi nel Menu";
 "go_to_pets_mounts" = "Vai su Animali e Cavalcature";

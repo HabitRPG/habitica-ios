@@ -61,7 +61,7 @@ struct FeedSheetView: View {
                 Section(content: {
                     let food = viewModel.food
                     if food.first?.isValid == true {
-                        ForEach(food, id: \.key) { foodItem in
+                        ForEach(realm: food, id: \.key) { foodItem in
                             HStack {
                                 Group {
                                     PixelArtView(name: "Pet_Food_\(foodItem.key ?? "")").frame(width: 68, height: 68)
