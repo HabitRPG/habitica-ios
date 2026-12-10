@@ -291,7 +291,7 @@ class ItemsViewController: BaseTableViewController {
         textView.attributedText = try? HabiticaMarkdownHelper.toHabiticaAttributedString(quest.notes ?? "")
         textView.font = UIFontMetrics.default.scaledSystemFont(ofSize: 14)
         textView.textColor = ThemeService.shared.theme.primaryTextColor
-        textView.backgroundColor = ThemeService.shared.theme.contentBackgroundColor
+        textView.backgroundColor = .clear
         let stackView = UIStackView(arrangedSubviews: [imageView, detailView, textView])
         stackView.axis = .vertical
         stackView.spacing = 12
