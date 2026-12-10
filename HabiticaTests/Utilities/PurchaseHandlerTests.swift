@@ -289,6 +289,18 @@ class PurchaseHandlerTests: RepositoryTestCase {
         XCTAssertEqual(handler.pendingGifts[gems], recipient)
     }
 
+    func testCancelledGiftDoesNotGiftTheNextOwnPurchase() throws {
+        store.purchaseResult = { _ in .error(error: SKError(.paymentCancelled)) }
+        XCTAssertEqual(result { handler.giftGems(gems, recipientID: recipient, completion: $0) }, false)
+        XCTAssertNil(handler.pendingGifts[gems])
+
+        succeed(gems)
+        stubVerifySuccess()
+        XCTAssertEqual(result { handler.purchaseGems(gems, completion: $0) }, true)
+        let body = try requestBody(requestedPaths.firstIndex(of: "POST iap/ios/verify") ?? -1)
+        XCTAssertNil(body["gift"])
+    }
+
     func testGiftGemsBlockedLeavesNoPendingGift() {
         let blocked = PurchaseHandler(store: store)
         XCTAssertEqual(result { blocked.giftGems(gems, recipientID: recipient, completion: $0) }, false)

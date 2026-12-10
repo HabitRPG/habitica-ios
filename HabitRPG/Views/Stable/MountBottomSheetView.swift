@@ -30,6 +30,15 @@ struct MountBottomSheetView: View, Dismissable {
     let onEquip: () -> Void
     
     var body: some View {
+        if mount.isValid {
+            sheet
+        } else {
+            Color.clear.onAppear { dismisser.dismiss() }
+        }
+    }
+
+    @ViewBuilder
+    private var sheet: some View {
         let theme = ThemeService.shared.theme
             
         BottomSheetView(dismisser: dismisser, title: Text(mount.text ?? ""), content: VStack(spacing: 16) {

@@ -37,6 +37,8 @@ extension AnyClientConfigKey {
     static let networkTimeoutSeconds = ClientConfigKey("networkTimeoutSeconds", default: 180)
     static let networkMaxRetries = ClientConfigKey("networkMaxRetries", default: 0)
     static let networkRetryBackoffMillis = ClientConfigKey("networkRetryBackoffMillis", default: 1000)
+    
+    static let enablePartyChallengeDisplay = ClientConfigKey("enablePartyChallengeDisplay", default: false)
 }
 
 enum TestingLevel: String {

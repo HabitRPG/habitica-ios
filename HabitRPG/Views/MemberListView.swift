@@ -19,6 +19,12 @@ struct MemberListItem: View {
     let isCurrentUser: Bool
     
     var body: some View {
+        if member.isValid {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack {
             if let stats = member.stats {
                 AvatarViewUI(avatar: AvatarViewModel(avatar: member)).frame(width: 97, height: 99)
