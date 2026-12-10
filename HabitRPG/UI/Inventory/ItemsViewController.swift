@@ -304,10 +304,6 @@ class ItemsViewController: BaseTableViewController {
             imageView.updateConstraints()
             
             DispatchQueue.main.async {
-                let maxWidth = min(340, UIScreen.main.bounds.width - 32) - alertController.contentViewInsets.left - alertController.contentViewInsets.right
-                let textSize = textView.sizeThatFits(CGSize(width: maxWidth, height: .infinity))
-                textView.addHeightConstraint(height: textSize.height)
-                textView.updateConstraints()
                 alertController.view.setNeedsLayout()
                 alertController.view.layoutIfNeeded()
             }

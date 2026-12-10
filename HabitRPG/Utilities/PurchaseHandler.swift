@@ -178,6 +178,7 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
                 self.markInFlight(product.transaction)
                 self.verifyPurchase(product, completion: completion)
             case .error(let error):
+                self.pendingGifts.removeValue(forKey: identifier)
                 self.handle(error: error)
                 completion(false)
             case .deferred:

@@ -15,7 +15,8 @@ import Habitica_Database
 class PartyDetailViewController: GroupDetailViewController {
     
     private let inventoryRepository = InventoryRepository()
-    
+    private let configRepository = ConfigRepository.shared
+
     @IBOutlet weak var membersStackview: CollapsibleStackView!
     
     @IBOutlet weak var invitationsListView: GroupInvitationListView!
@@ -109,23 +110,24 @@ class PartyDetailViewController: GroupDetailViewController {
                 self?.finishedInitialLoad = true
         }).start())
         
-        partyChallengesButton.isHidden = true
-        disposable.inner.add(groupProperty.producer.skipNil()
-            .filter({ $0.isValid })
-            .map({ $0.id })
-            .skipNil()
-            .skipRepeats()
-            .observe(on: QueueScheduler.main)
-            .on(value: {[weak self] groupID in
-                self?.socialRepository.retrieveGroupChallenges(groupID: groupID).observeCompleted {}
-            })
-            .flatMap(.latest, {[weak self] groupID in
-                return self?.socialRepository.getChallenges(predicate: NSPredicate(format: "groupID == %@", groupID))
-                    .flatMapError({ _ in SignalProducer<ReactiveResults<[ChallengeProtocol]>, Never>.empty }) ?? SignalProducer.empty
-            }).on(value: {[weak self] challenges in
-                self?.set(challenges: challenges.value)
-            }).start())
-
+        if configRepository.value(for: .enablePartyChallengeDisplay) {
+            partyChallengesButton.isHidden = true
+            disposable.inner.add(groupProperty.producer.skipNil()
+                .filter({ $0.isValid })
+                .map({ $0.id })
+                .skipNil()
+                .skipRepeats()
+                .observe(on: QueueScheduler.main)
+                .on(value: {[weak self] groupID in
+                    self?.socialRepository.retrieveGroupChallenges(groupID: groupID).observeCompleted {}
+                })
+                    .flatMap(.latest, {[weak self] groupID in
+                        return self?.socialRepository.getChallenges(predicate: NSPredicate(format: "groupID == %@", groupID))
+                            .flatMapError({ _ in SignalProducer<ReactiveResults<[ChallengeProtocol]>, Never>.empty }) ?? SignalProducer.empty
+                    }).on(value: {[weak self] challenges in
+                        self?.set(challenges: challenges.value)
+                    }).start())
+        }
         #if !targetEnvironment(macCatalyst)
         let refreshControl = HabiticaRefresControl()
         refreshControl.addTarget(self, action: #selector(refresh), for: UIControl.Event.valueChanged)

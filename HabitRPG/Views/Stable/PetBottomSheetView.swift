@@ -66,6 +66,15 @@ struct PetBottomSheetView: View, Dismissable {
     }
     
     var body: some View {
+        if pet.isValid {
+            sheet
+        } else {
+            Color.clear.onAppear { dismisser.dismiss() }
+        }
+    }
+
+    @ViewBuilder
+    private var sheet: some View {
         let theme = themeService.theme
         BottomSheetView(dismisser: dismisser, title: Text(pet.text ?? ""), content: VStack(spacing: 16) {
             ZStack(alignment: .top) {

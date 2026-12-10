@@ -26,7 +26,9 @@ class KeychainAuthenticationStorage: AuthenticationStorage {
             // using this to bootstrap identification so user's don't have to re-log in
             guard let cuid = localKeychain["currentUserId"] else {
                 let cuid = UserDefaults.standard.string(forKey: "currentUserId")
-                localKeychain["currentUserId"] = cuid
+                if cuid != nil {
+                    localKeychain["currentUserId"] = cuid
+                }
                 return cuid
             }
             return cuid
@@ -42,7 +44,9 @@ class KeychainAuthenticationStorage: AuthenticationStorage {
             if let userID = userID {
                 let userKey = keychain[userID]
                 if userKey != nil {
-                    localKeychain[userID] = userKey
+                    if localKeychain[userID] != userKey {
+                        localKeychain[userID] = userKey
+                    }
                     return userKey
                 } else {
                     return localKeychain[userID]
