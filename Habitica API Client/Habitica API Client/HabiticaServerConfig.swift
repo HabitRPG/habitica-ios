@@ -46,6 +46,7 @@ public class HabiticaServerConfig {
     public static var stubs = [String: CallStub]()
     
     public static var authHash: String?
+    public static var clientChannel: String?
     
     public static func from(_ configName: String) -> ServerConfiguration {
         switch configName {

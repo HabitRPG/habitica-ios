@@ -21,6 +21,7 @@ public class AuthenticatedCall: JsonNetworkCall {
     fileprivate static let apiKeyHeader = "x-api-key"
     fileprivate static let apiUserIdHeader = "x-api-user"
     fileprivate static let clientHeader = "x-client"
+    fileprivate static let clientChannelHeader = "x-client-channel"
     fileprivate static let stagingKey = ""
     
     public lazy var errorJsonSignal: Signal<[String: Any], Never> = self.errorDataSignal
@@ -70,6 +71,7 @@ public class AuthenticatedCall: JsonNetworkCall {
             headers[AuthenticatedCall.apiUserIdHeader] = userId
         }
         headers[AuthenticatedCall.clientHeader] = "habitica-ios"
+        headers[AuthenticatedCall.clientChannelHeader] = HabiticaServerConfig.clientChannel
     
         if let hash = HabiticaServerConfig.authHash {
             headers["Authorization"] = "Basic \(hash)"

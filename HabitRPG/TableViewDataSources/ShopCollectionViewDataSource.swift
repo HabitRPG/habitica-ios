@@ -60,7 +60,7 @@ class ShopCollectionViewDataSource: BaseReactiveCollectionViewDataSource<InAppRe
     private var pinnedItems = [InAppRewardProtocol]()
     private var completedQuests = [String?]()
     private var user: UserProtocol?
-    private var userClass: String? {
+    var userClass: String? {
         return user?.stats?.habitClass
     }
     private var armoireCount = 0
@@ -530,17 +530,7 @@ class ShopCollectionViewDataSource: BaseReactiveCollectionViewDataSource<InAppRe
         }
         return false
     }
-}
 
-extension ShopCollectionViewDataSource {
-    fileprivate func moveClassGearToTop() {
-        guard shopIdentifier == Constants.SeasonalShopKey, let userClass = userClass, sections.count > 2 else {
-            return
-        }
-        let categories = sections[1...]
-        let isClassGear = { (section: ItemSection<InAppRewardProtocol>) -> Bool in
-            section.items.contains { $0.isValid && $0.actualClass == userClass }
-        }
-        sections = [sections[0]] + categories.filter(isClassGear) + categories.filter { !isClassGear($0) }
-    }
+    // Overridden by SeasonalShopCollectionViewDataSource; other shops keep server order.
+    func moveClassGearToTop() {}
 }

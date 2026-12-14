@@ -167,27 +167,18 @@ class GiftSubscriptionViewModel: BaseSubscriptionViewModel {
     }
     
     func subscribeToPlan() {
-        if !PurchaseHandler.shared.isAllowedToMakePurchases() || isSubscribing {
+        guard PurchaseHandler.shared.isAllowedToMakePurchases(), !isSubscribing, let recipientID = giftedUser?.id else {
             return
         }
         withAnimation {
             isSubscribing = true
         }
-        PurchaseHandler.shared.pendingGifts[selectedSubscription] = self.giftedUser?.id
-        SwiftyStoreKit.purchaseProduct(selectedSubscription, atomically: false) { result in
+        PurchaseHandler.shared.giftSubscription(selectedSubscription, recipientID: recipientID) { success in
             withAnimation {
                 self.isSubscribing = false
             }
-            switch result {
-            case .success(let product):
-                if let action = self.onSuccessfulSubscribe {
-                    action()
-                }
-                logger.log("Purchase Success: \(product.productId)")
-            case .error(let error):
-                logger.log("Purchase Failed: \(error)", level: .error)
-            case .deferred:
-                return
+            if success {
+                self.onSuccessfulSubscribe?()
             }
         }
     }

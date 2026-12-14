@@ -111,7 +111,6 @@ class PartyDetailViewController: GroupDetailViewController {
         }).start())
         
         if configRepository.value(for: .enablePartyChallengeDisplay) {
-            partyChallengesButton.isHidden = true
             disposable.inner.add(groupProperty.producer.skipNil()
                 .filter({ $0.isValid })
                 .map({ $0.id })

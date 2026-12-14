@@ -23,10 +23,10 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Runs the unit tests
 
-### ios beta
+### ios staff
 
 ```sh
-[bundle exec] fastlane ios beta
+[bundle exec] fastlane ios staff
 ```
 
 Upload a staff build to TestFlight for internal testers only
