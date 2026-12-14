@@ -151,6 +151,7 @@ class HabiticaAppDelegate: UIResponder, MessagingDelegate, UIApplicationDelegate
     }
 
     func setupNetworkClient() {
+        HabiticaServerConfig.clientChannel = configRepository.testingLevel.rawValue
         NetworkAuthenticationManager.shared.currentUserId = AuthenticationManager.shared.currentUserId
         NetworkAuthenticationManager.shared.currentUserKey = AuthenticationManager.shared.currentUserKey
         updateServer()

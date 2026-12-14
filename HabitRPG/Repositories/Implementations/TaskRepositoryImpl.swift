@@ -98,10 +98,13 @@ class TaskRepository: BaseRepository<TaskLocalRepository> {
             let scoreSignal = scoreCall.objectSignal
             
             let userId = AuthenticationManager.shared.currentUserId ?? ""
+            // Starts with nil, so a score result is never dropped when no stats are stored yet
             let statsProducer = localRepository.getUserStats(id: userId)
-                .flatMapError { _ -> SignalProducer<StatsProtocol, Never> in
+                .map { Optional($0) }
+                .flatMapError { _ -> SignalProducer<StatsProtocol?, Never> in
                     return SignalProducer.empty
                 }
+                .prefix(value: nil)
             
             let combinedSignal = scoreSignal.withLatest(from: statsProducer)
             
@@ -110,6 +113,11 @@ class TaskRepository: BaseRepository<TaskLocalRepository> {
                     return
                 }
                 if !task.isValid {
+                    return
+                }
+                guard let stats = stats else {
+                    // The local update needs stored stats; refetch so tasks and stats match the server
+                    UserRepository().retrieveUser(withTasks: true, forced: true).observeCompleted {}
                     return
                 }
 

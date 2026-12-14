@@ -81,12 +81,14 @@ class PurchaseHandlerTests: RepositoryTestCase {
 
     private var store: FakePurchaseStore!
     private var handler: PurchaseHandler!
+    private let defaults = UserDefaults(suiteName: "PurchaseHandlerTests")!
 
     override func setUp() {
         super.setUp()
         UserRepository.lastSubscriptionCall = nil
+        defaults.removePersistentDomain(forName: "PurchaseHandlerTests")
         store = FakePurchaseStore()
-        handler = AllowedPurchaseHandler(store: store)
+        handler = AllowedPurchaseHandler(store: store, defaults: defaults)
         stub("GET", "user", data: (try? userJSON()) ?? "{}")
     }
 
@@ -169,7 +171,7 @@ class PurchaseHandlerTests: RepositoryTestCase {
     }
 
     func testDebugBuildsNeverAllowPurchases() {
-        XCTAssertFalse(PurchaseHandler(store: store).isAllowedToMakePurchases())
+        XCTAssertFalse(PurchaseHandler(store: store, defaults: defaults).isAllowedToMakePurchases())
     }
 
     // MARK: Cancellation rule
@@ -266,7 +268,7 @@ class PurchaseHandlerTests: RepositoryTestCase {
     }
 
     func testPurchaseGemsBlockedWhenNotAllowed() {
-        let blocked = PurchaseHandler(store: store)
+        let blocked = PurchaseHandler(store: store, defaults: defaults)
         XCTAssertEqual(result { blocked.purchaseGems(gems, completion: $0) }, false)
         XCTAssertTrue(store.purchases.isEmpty)
     }
@@ -302,7 +304,7 @@ class PurchaseHandlerTests: RepositoryTestCase {
     }
 
     func testGiftGemsBlockedLeavesNoPendingGift() {
-        let blocked = PurchaseHandler(store: store)
+        let blocked = PurchaseHandler(store: store, defaults: defaults)
         XCTAssertEqual(result { blocked.giftGems(gems, recipientID: recipient, completion: $0) }, false)
         XCTAssertTrue(blocked.pendingGifts.isEmpty)
     }
@@ -537,6 +539,43 @@ class PurchaseHandlerTests: RepositoryTestCase {
         stub("POST", "iap/ios/norenew-subscribe", status: 500)
         XCTAssertEqual(result { handler.activateNoRenewSubscription(giftMonth, receipt: Data(), recipientID: recipient, completion: $0) }, false)
         XCTAssertEqual(handler.pendingGifts[giftMonth], recipient)
+    }
+
+    func testGiftRecipientSurvivesAppRestart() throws {
+        handler.pendingGifts[giftMonth] = recipient
+        let relaunched = AllowedPurchaseHandler(store: store, defaults: defaults)
+        stub("POST", "iap/ios/norenew-subscribe")
+        relaunched.handleUnfinished(transaction: FakeTransaction(giftMonth), user: try user(), receiptData: Data())
+        waitForFinished(1)
+        XCTAssertEqual(store.finished, ["txn-1"])
+        let body = try requestBody(requestedPaths.firstIndex(of: "POST iap/ios/norenew-subscribe") ?? -1)
+        XCTAssertEqual((body["gift"] as? [String: Any])?["uuid"] as? String, recipient)
+        XCTAssertNil(AllowedPurchaseHandler(store: store, defaults: defaults).pendingGifts[giftMonth])
+    }
+
+    func testGiftSubscriptionSucceedsOnlyAfterServerActivates() throws {
+        succeed(giftMonth)
+        stub("POST", "iap/ios/norenew-subscribe")
+        XCTAssertEqual(result { handler.giftSubscription(giftMonth, recipientID: recipient, completion: $0) }, true)
+        XCTAssertEqual(store.finished, ["txn-1"])
+        XCTAssertNil(handler.pendingGifts[giftMonth])
+        let body = try requestBody(requestedPaths.firstIndex(of: "POST iap/ios/norenew-subscribe") ?? -1)
+        XCTAssertEqual((body["gift"] as? [String: Any])?["uuid"] as? String, recipient)
+    }
+
+    func testGiftSubscriptionServerFailureReportsFailureAndKeepsRecipient() {
+        succeed(giftMonth)
+        stub("POST", "iap/ios/norenew-subscribe", status: 500)
+        XCTAssertEqual(result { handler.giftSubscription(giftMonth, recipientID: recipient, completion: $0) }, false)
+        XCTAssertTrue(store.finished.isEmpty)
+        XCTAssertEqual(handler.pendingGifts[giftMonth], recipient)
+    }
+
+    func testCancelledGiftSubscriptionClearsRecipient() {
+        store.purchaseResult = { _ in .error(error: SKError(.paymentCancelled)) }
+        XCTAssertEqual(result { handler.giftSubscription(giftMonth, recipientID: recipient, completion: $0) }, false)
+        XCTAssertNil(handler.pendingGifts[giftMonth])
+        XCTAssertTrue(StubURLProtocol.requests.isEmpty)
     }
 
     // MARK: Payment queue

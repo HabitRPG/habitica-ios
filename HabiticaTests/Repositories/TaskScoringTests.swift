@@ -189,6 +189,14 @@ class TaskScoringTests: RepositoryTestCase {
         XCTAssertEqual(local.getEditableTask(id: "t1")?.counterUp, 0)
     }
 
+    func testScoreWithoutStoredStatsStillReturnsAndRefetchesUser() throws {
+        let response = score(storeTask(), response: #"{"hp":48,"mp":11,"exp":60,"gp":103,"lvl":16,"delta":1}"#)
+        XCTAssertNotNil(response)
+        waitForRequests(2)
+        XCTAssertTrue(requestedPaths.contains("GET user"), "\(requestedPaths)")
+        XCTAssertTrue(feedback.scoreChanges.isEmpty)
+    }
+
     // MARK: Checklists
 
     func testScoringChecklistItemStoresReturnedTask() throws {

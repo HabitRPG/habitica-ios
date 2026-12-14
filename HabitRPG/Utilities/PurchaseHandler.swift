@@ -71,15 +71,25 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
     private let userRepository: UserRepository
     private let store: PurchaseStore
     
-    var pendingGifts = [String: String]()
+    private let defaults: UserDefaults
+    private static let pendingGiftsKey = "pendingGifts"
+
+    /// Recipient per product ID. Saved to disk so a purchase redelivered after an app restart still goes to the recipient.
+    var pendingGifts: [String: String] {
+        didSet {
+            defaults.set(pendingGifts, forKey: PurchaseHandler.pendingGiftsKey)
+        }
+    }
     var wasSubscriptionCancelled: Bool?
 
     private var inFlightTransactionIdentifiers = Set<String>()
 
     private var hasCompletionHandler = false
-    init(userRepository: UserRepository = UserRepository(), store: PurchaseStore = SwiftyStoreKitPurchaseStore()) {
+    init(userRepository: UserRepository = UserRepository(), store: PurchaseStore = SwiftyStoreKitPurchaseStore(), defaults: UserDefaults = .standard) {
         self.userRepository = userRepository
         self.store = store
+        self.defaults = defaults
+        pendingGifts = defaults.dictionary(forKey: PurchaseHandler.pendingGiftsKey) as? [String: String] ?? [:]
         super.init()
     }
     
@@ -194,6 +204,44 @@ class PurchaseHandler: NSObject, SKPaymentTransactionObserver {
         purchaseGems(identifier, completion: completion)
     }
     
+    /// Completes with true only once the server has activated the gift.
+    func giftSubscription(_ identifier: String, recipientID: String, completion: @escaping (Bool) -> Void) {
+        if !isAllowedToMakePurchases() {
+            completion(false)
+            return
+        }
+        pendingGifts[identifier] = recipientID
+        store.purchaseProduct(identifier, applicationUsername: "") { result in
+            switch result {
+            case .success(let product):
+                self.markInFlight(product.transaction)
+                self.store.fetchReceipt { receiptResult in
+                    switch receiptResult {
+                    case .success(let receiptData):
+                        self.activateNoRenewSubscription(identifier, receipt: receiptData, recipientID: recipientID) { status in
+                            if status {
+                                self.store.finishTransaction(product.transaction)
+                            }
+                            self.clearInFlight(product.transaction)
+                            completion(status)
+                        }
+                    case .error(let error):
+                        self.handle(error: error)
+                        self.clearInFlight(product.transaction)
+                        completion(false)
+                    }
+                }
+            case .error(let error):
+                // Nothing was charged, so the recipient must not linger
+                self.pendingGifts.removeValue(forKey: identifier)
+                self.handle(error: error)
+                completion(false)
+            case .deferred:
+                completion(false)
+            }
+        }
+    }
+
     func purchaseSubscription(_ identifier: String, completion: @escaping (Bool) -> Void) {
         store.purchaseProduct(identifier, applicationUsername: "") { result in
             switch result {
