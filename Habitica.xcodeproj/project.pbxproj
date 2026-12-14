@@ -1171,7 +1171,25 @@
 		29BEE6C7252E144F00D456F8 /* HabiticaWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabiticaWidgets.swift; sourceTree = "<group>"; };
 		29BEE6CD252E14C000D456F8 /* RemainingDailiesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemainingDailiesWidget.swift; sourceTree = "<group>"; };
 		29BEE6E1252E1B3600D456F8 /* Color-Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color-Extensions.swift"; sourceTree = "<group>"; };
-		29BEE6EC252E27B800D456F8 /* Widget.intentdefinition */ = {isa = PBXFileReference; lastKnownFileType = file.intentdefinition; path = Widget.intentdefinition; sourceTree = "<group>"; };
+		D32C7543A93E845E0ED0E7B4 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.intentdefinition; name = Base; path = Base.lproj/Widget.intentdefinition; sourceTree = "<group>"; };
+		64907EF66EEF2D9C85419723 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Widget.strings; sourceTree = "<group>"; };
+		F7585DB4A16BEA0548A2CA59 /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Widget.strings; sourceTree = "<group>"; };
+		F9958EB6491D3B59112D7A0F /* da */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = da; path = da.lproj/Widget.strings; sourceTree = "<group>"; };
+		666E58A46D889164A297B92F /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Widget.strings; sourceTree = "<group>"; };
+		4AC33E9C35B2CD25602C092C /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Widget.strings; sourceTree = "<group>"; };
+		30334DFD7F7C5DAAA33E4E5D /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Widget.strings; sourceTree = "<group>"; };
+		168A3595BE27BBC407047DB6 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Widget.strings; sourceTree = "<group>"; };
+		C737077AC3A7D60B1E26E7B9 /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/Widget.strings; sourceTree = "<group>"; };
+		ECFFBF507BA4415FAA1F5024 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Widget.strings; sourceTree = "<group>"; };
+		035C3CBAD9398DD1240EC55D /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Widget.strings; sourceTree = "<group>"; };
+		9AD38DB66955F5A96D79938A /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Widget.strings; sourceTree = "<group>"; };
+		5F521314B26DC956BB2765BC /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Widget.strings; sourceTree = "<group>"; };
+		5C18BDFFA121A3FE3DC6D697 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = pt-BR.lproj/Widget.strings; sourceTree = "<group>"; };
+		B749D96B0EE6DF260F0F60A7 /* ro */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ro; path = ro.lproj/Widget.strings; sourceTree = "<group>"; };
+		251FDBA17817E3F7F8839A42 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Widget.strings; sourceTree = "<group>"; };
+		31D083DFE57DDF29992E6046 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Widget.strings; sourceTree = "<group>"; };
+		F09791E5B8392830018BECD3 /* zh */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Widget.strings; sourceTree = "<group>"; };
+		4D0873213CBEF639B5FA3099 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = zh-Hans.lproj/Widget.strings; sourceTree = "<group>"; };
 		29BEE754252E321F00D456F8 /* AvatarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarWidget.swift; sourceTree = "<group>"; };
 		29BEE75F252E367600D456F8 /* URLImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLImage.swift; sourceTree = "<group>"; };
 		29BEE7B4252EE92D00D456F8 /* AddTaskWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskWidget.swift; sourceTree = "<group>"; };
@@ -1198,6 +1216,7 @@
 		29C38C8424A2466400F219A1 /* AdventureGuidePromoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdventureGuidePromoView.swift; sourceTree = "<group>"; };
 		29C38C8624A256F800F219A1 /* AdventureGuideViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdventureGuideViewController.swift; sourceTree = "<group>"; };
 		29C38C8824A33E6600F219A1 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		9387FB6A19417FB63F99ED11 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = uk; path = uk.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		29C5A72B22F08C010083749D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = en; path = en.lproj/AppIntentVocabulary.plist; sourceTree = "<group>"; };
 		29C600A120F508D8005CC6C1 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Mainstrings.strings; sourceTree = "<group>"; };
 		29C9BDDC2E9EA21000FC4FCA /* HabiticaButtonUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabiticaButtonUI.swift; sourceTree = "<group>"; };
@@ -4212,6 +4231,32 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		29BEE6EC252E27B800D456F8 /* Widget.intentdefinition */ = {
+			isa = PBXVariantGroup;
+			children = (
+				D32C7543A93E845E0ED0E7B4 /* Base */,
+				64907EF66EEF2D9C85419723 /* bg */,
+				F7585DB4A16BEA0548A2CA59 /* cs */,
+				F9958EB6491D3B59112D7A0F /* da */,
+				666E58A46D889164A297B92F /* de */,
+				4AC33E9C35B2CD25602C092C /* es */,
+				30334DFD7F7C5DAAA33E4E5D /* fr */,
+				168A3595BE27BBC407047DB6 /* he */,
+				C737077AC3A7D60B1E26E7B9 /* hr */,
+				ECFFBF507BA4415FAA1F5024 /* it */,
+				035C3CBAD9398DD1240EC55D /* ja */,
+				9AD38DB66955F5A96D79938A /* nl */,
+				5F521314B26DC956BB2765BC /* pl */,
+				5C18BDFFA121A3FE3DC6D697 /* pt-BR */,
+				B749D96B0EE6DF260F0F60A7 /* ro */,
+				251FDBA17817E3F7F8839A42 /* ru */,
+				31D083DFE57DDF29992E6046 /* uk */,
+				F09791E5B8392830018BECD3 /* zh */,
+				4D0873213CBEF639B5FA3099 /* zh-Hans */,
+			);
+			name = Widget.intentdefinition;
+			sourceTree = "<group>";
+		};
 		2902799F20583ECA006DACB9 /* User.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -4274,6 +4319,7 @@
 				2996AA3222EB159E00033D92 /* zh */,
 				2996AA3322EB159F00033D92 /* fr */,
 				29C5A72B22F08C010083749D /* en */,
+				9387FB6A19417FB63F99ED11 /* uk */,
 			);
 			name = AppIntentVocabulary.plist;
 			sourceTree = "<group>";
