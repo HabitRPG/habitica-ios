@@ -254,7 +254,7 @@ class FAQViewController: BaseUIViewController, MFMailComposeViewControllerDelega
              "color": isDark ? UIColor.orange500 : UIColor.orange10],
             ["title": L10n.gems,
              "subtitle": L10n.premiumCurrency,
-             "icon": HabiticaIcons.imageOfGem,
+             "icon": Asset.gem.image,
              "text": L10n.gemsDescription,
              "color": isDark ? UIColor.green500 : UIColor.green10],
             ["title": L10n.mysticHourglasses,

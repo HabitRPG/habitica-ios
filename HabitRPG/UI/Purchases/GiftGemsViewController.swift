@@ -247,7 +247,7 @@ class GiftGemsViewController: BaseUIViewController, UICollectionViewDataSource, 
         innerStackView.distribution = .fill
         innerStackView.spacing = 12
         view.addSubview(innerStackView)
-        let iconView = UIImageView(image: HabiticaIcons.imageOfGem)
+        let iconView = UIImageView(image: Asset.gem.image)
         iconView.addWidthConstraint(width: 20)
         iconView.contentMode = .center
         innerStackView.addArrangedSubview(iconView)

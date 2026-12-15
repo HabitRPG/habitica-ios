@@ -121,7 +121,7 @@ class CurrencyCountView: UIView {
         countLabel.font = viewSize == .normal ? UIFont.preferredFont(forTextStyle: .footnote) : countLabel.font.withSize(17)
         
         if currency == .gem {
-            currencyImageView.image = (viewSize == .normal ? HabiticaIcons.imageOfGem : HabiticaIcons.imageOfGem_36)
+            currencyImageView.image = (viewSize == .normal ? Asset.gem.image : HabiticaIcons.imageOfGem_36)
         }
 
         setNeedsLayout()

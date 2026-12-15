@@ -47,19 +47,19 @@ struct ClassConfirmationSheet: View {
         switch selectedClass {
         case .warrior:
             FanfareContainer(haloColor: .red500, outerRingColor: .red500, plusColor: .red10, content: {
-                Image(uiImage: HabiticaIcons.imageOfWarriorLarge)
+                Image(uiImage: Asset.classWarrior.image)
             })
         case .mage:
             FanfareContainer(haloColor: .blue500, outerRingColor: .blue500, plusColor: .blue10, content: {
-                Image(uiImage: HabiticaIcons.imageOfMageLarge)
+                Image(uiImage: Asset.classMage.image)
             })
         case .healer:
             FanfareContainer(haloColor: .yellow500, outerRingColor: .yellow500, plusColor: .yellow10, content: {
-                Image(uiImage: HabiticaIcons.imageOfHealerLarge)
+                Image(uiImage: Asset.classHealer.image)
             })
         case .rogue:
             FanfareContainer(haloColor: .purple500, outerRingColor: .purple500, plusColor: .purple500, content: {
-                Image(uiImage: HabiticaIcons.imageOfRogueLarge)
+                Image(uiImage: Asset.classRogue.image)
             })
         }
     }

@@ -602,6 +602,8 @@
 		961CD4DB3A13960E959CBB9A /* UIColorExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB2DCC7CE267FC6C3930AF7 /* UIColorExtensionsTests.swift */; };
 		963A4118A609520D3061448B /* UserAccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A716F0E1BF68C951032E5DF0 /* UserAccountTests.swift */; };
 		9C5E8D11EFD22302E404B629 /* StringExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CFAA06DD50ACBBAF36E5EE8 /* StringExtensionsTests.swift */; };
+		7135D1EC8FD4A66A851D6566 /* BuySheetViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFA709EA423958D8BD26EEC /* BuySheetViewModelTests.swift */; };
+		B20BFEB34AF5B051D3EB58CA /* APIDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D0865177BB1FD190ADD6BB8 /* APIDecodingTests.swift */; };
 		A1C0FFEE2F00000000000002 /* JSONValueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000000000001 /* JSONValueTests.swift */; };
 		A1C0FFEE2F00000000000004 /* ConfigRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000000000003 /* ConfigRepositoryTests.swift */; };
 		A1C0FFEE2F00000000000006 /* ConfigDrivenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE2F00000000000005 /* ConfigDrivenUITests.swift */; };
@@ -1396,6 +1398,8 @@
 		8B1FBA7F442B4D0851C436E7 /* ChallengeDetailCards.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChallengeDetailCards.swift; sourceTree = "<group>"; };
 		8B846F9C746244A8E8124B19 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/WidgetStrings.strings; sourceTree = "<group>"; };
 		8CFAA06DD50ACBBAF36E5EE8 /* StringExtensionsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StringExtensionsTests.swift; sourceTree = "<group>"; };
+		7AFA709EA423958D8BD26EEC /* BuySheetViewModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BuySheetViewModelTests.swift; sourceTree = "<group>"; };
+		9D0865177BB1FD190ADD6BB8 /* APIDecodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APIDecodingTests.swift; sourceTree = "<group>"; };
 		9B267EC47DDC0762C1D6A344 /* WidgetStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStrings.swift; sourceTree = "<group>"; };
 		9C9E2F29DA89660C19613CBA /* GiftOneGetOnePromotionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GiftOneGetOnePromotionTests.swift; sourceTree = "<group>"; };
 		A14ACE5C307BC23400986C54 /* UserRepositoryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UserRepositoryTests.swift; sourceTree = "<group>"; };
@@ -1891,6 +1895,7 @@
 				A1C0FFEE2F00000000000003 /* ConfigRepositoryTests.swift */,
 				A1C0FFEE2F00000000000007 /* ClientConfigCallTests.swift */,
 				8CFAA06DD50ACBBAF36E5EE8 /* StringExtensionsTests.swift */,
+				9D0865177BB1FD190ADD6BB8 /* APIDecodingTests.swift */,
 				70E571B6302D7D508C16BAA3 /* DateExtensionsTests.swift */,
 				4D55DCB00A4680BFE2D37D75 /* PurchaseHandlerTests.swift */,
 				6174083DF2AC9C57E1A6DC71 /* UserManagerTests.swift */,
@@ -2578,6 +2583,7 @@
 				D957043B1E151BF7004F6804 /* Login */,
 				DC2C4F94176B40E92E73BD9E /* Views */,
 				A1C0FFEE2F00000000000005 /* ConfigDrivenUITests.swift */,
+				7AFA709EA423958D8BD26EEC /* BuySheetViewModelTests.swift */,
 				26D9C4BB55451A93ACD408CD /* Challenges */,
 			);
 			path = UI;
@@ -3713,6 +3719,8 @@
 				D9709A501E7F17150005F35B /* TaskDetailLineViewTests.swift in Sources */,
 				DC2C41815D97E02EF9D3BEF9 /* HRPGLabeledProgressBarTests.swift in Sources */,
 				9C5E8D11EFD22302E404B629 /* StringExtensionsTests.swift in Sources */,
+				B20BFEB34AF5B051D3EB58CA /* APIDecodingTests.swift in Sources */,
+				7135D1EC8FD4A66A851D6566 /* BuySheetViewModelTests.swift in Sources */,
 				E0E79AB52F6D789FC0D3DE34 /* DateExtensionsTests.swift in Sources */,
 				ACD095B838DBA498429234DD /* CalculateUserStatsInteractorTests.swift in Sources */,
 				8EABF54A2B1A60F836C22456 /* ContentRepositoryTests.swift in Sources */,

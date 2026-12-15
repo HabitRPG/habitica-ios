@@ -153,7 +153,7 @@ class AvatarDetailViewController: BaseCollectionViewController, UICollectionView
         let sheet = HostingBottomSheetController(rootView: BottomSheetMenu(Text(customization.titleText), iconName: customization.iconName(forUserPreferences: nil) ?? "", menuItems: {
             BottomSheetMenuitem(title: HStack {
                 Text(L10n.purchaseForWithoutCurrency(Int(customization.price)))
-                Image(uiImage: HabiticaIcons.imageOfGem)
+                Image(uiImage: Asset.gem.image)
             }) {[weak self] in
                 if self?.customizationDataSource?.canAfford(price: customization.price) != true {
                     BuySheetViewModel.displayInsufficientGemsModal(reason: "customization")
@@ -174,7 +174,7 @@ class AvatarDetailViewController: BaseCollectionViewController, UICollectionView
         let sheet = HostingBottomSheetController(rootView: BottomSheetMenu(menuItems: {
             BottomSheetMenuitem(title: HStack {
                 Text(L10n.purchaseForWithoutCurrency(value))
-                Image(uiImage: HabiticaIcons.imageOfGem)
+                Image(uiImage: Asset.gem.image)
             }) {[weak self] in
                 self?.customizationRepository.unlock(gear: gear, value: value).observeCompleted {}
             }
@@ -196,7 +196,7 @@ class AvatarDetailViewController: BaseCollectionViewController, UICollectionView
         let sheet = HostingBottomSheetController(rootView: BottomSheetMenu(Text(text), menuItems: {
             BottomSheetMenuitem(title: HStack {
                 Text(L10n.purchaseForWithoutCurrency(Int(customizationSet.setPrice)))
-                Image(uiImage: HabiticaIcons.imageOfGem)
+                Image(uiImage: Asset.gem.image)
             }) {[weak self] in
                 if self?.customizationDataSource?.canAfford(price: customizationSet.setPrice) != true {
                     BuySheetViewModel.displayInsufficientGemsModal(reason: "customization")

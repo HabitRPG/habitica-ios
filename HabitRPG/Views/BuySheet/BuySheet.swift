@@ -204,7 +204,7 @@ struct BuySheet: View, Dismissable {
             if viewModel.canBulkPurchase {
                 let icon = Group {
                     if viewModel.item.key == "gem" {
-                        Image(uiImage: HabiticaIcons.imageOfGem)
+                        Image(uiImage: Asset.gem.image)
                     } else {
                         EmptyView()
                     }

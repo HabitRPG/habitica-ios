@@ -88,7 +88,7 @@ class InAppRewardCell: UICollectionViewCell {
         didSet {
             pinnedIndicatorView.isHidden = !isPinned
             if isPinned {
-                pinnedIndicatorView.image = HabiticaIcons.imageOfPinnedItem.withRenderingMode(.alwaysTemplate)
+                pinnedIndicatorView.image = Asset.itemPinned.image.withRenderingMode(.alwaysTemplate)
             }
         }
     }

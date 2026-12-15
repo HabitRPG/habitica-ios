@@ -19,7 +19,7 @@ public enum Currency: String {
         case .gold:
             return HabiticaIcons.imageOfGold
         case .gem:
-            return HabiticaIcons.imageOfGem
+            return Asset.gem.image
         case .hourglass:
             return HabiticaIcons.imageOfHourglass
         }

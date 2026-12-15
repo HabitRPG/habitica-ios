@@ -519,7 +519,7 @@ struct PartyChallengeList: View {
                         Spacer()
                         if challenge.prize > 0 {
                             HStack(spacing: 4) {
-                                Image(uiImage: HabiticaIcons.imageOfGem)
+                                Image(uiImage: Asset.gem.image)
                                 Text("\(challenge.prize)").font(.headline).foregroundStyle(Color(UIColor.green10))
                             }
                         }
